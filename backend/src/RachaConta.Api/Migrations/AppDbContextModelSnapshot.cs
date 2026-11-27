@@ -22,6 +22,56 @@ namespace RachaConta.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("RachaConta.Api.Grupos.Group", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CodigoConvite")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CriadoPorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CodigoConvite")
+                        .IsUnique();
+
+                    b.HasIndex("CriadoPorId");
+
+                    b.ToTable("Groups");
+                });
+
+            modelBuilder.Entity("RachaConta.Api.Grupos.GroupMember", b =>
+                {
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("EntrouEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("GroupId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("GroupMembers");
+                });
+
             modelBuilder.Entity("RachaConta.Api.Usuarios.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -51,6 +101,39 @@ namespace RachaConta.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("RachaConta.Api.Grupos.Group", b =>
+                {
+                    b.HasOne("RachaConta.Api.Usuarios.User", null)
+                        .WithMany()
+                        .HasForeignKey("CriadoPorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RachaConta.Api.Grupos.GroupMember", b =>
+                {
+                    b.HasOne("RachaConta.Api.Grupos.Group", "Grupo")
+                        .WithMany("Membros")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RachaConta.Api.Usuarios.User", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Grupo");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("RachaConta.Api.Grupos.Group", b =>
+                {
+                    b.Navigation("Membros");
                 });
 #pragma warning restore 612, 618
         }
