@@ -152,3 +152,20 @@ Accept: application/json
 GET {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/despesas/{{lancarDespesa.response.body.$.id}}
 Authorization: Bearer {{login.response.body.$.token}}
 Accept: application/json
+
+### Edita a despesa (substitui tudo): agora R$ 90,00 pagos pelo Bruno, só para ele mesmo
+PUT {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/despesas/{{lancarDespesa.response.body.$.id}}
+Authorization: Bearer {{loginBruno.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "descricao": "Jantar (só o Bruno)",
+  "valorCentavos": 9000,
+  "pagoPorId": "{{loginBruno.response.body.$.usuario.id}}",
+  "data": "2026-11-27",
+  "participantes": ["{{loginBruno.response.body.$.usuario.id}}"]
+}
+
+### Remove a despesa e as partes dela -> 204
+DELETE {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/despesas/{{lancarDespesa.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}

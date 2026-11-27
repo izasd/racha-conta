@@ -25,6 +25,14 @@ public static class DespesaEndpoints
             .WithSummary("Uma despesa e a parte de cada participante")
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        despesas.MapPut("/{despesaId:guid}", EditarDespesa)
+            .WithSummary("Substitui os dados da despesa e recalcula a parte de cada participante")
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        despesas.MapDelete("/{despesaId:guid}", RemoverDespesa)
+            .WithSummary("Remove a despesa e as partes dela")
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         return app;
     }
 
@@ -73,6 +81,51 @@ public static class DespesaEndpoints
             .FirstOrDefaultAsync(d => d.Id == despesaId && d.GroupId == id, ct);
 
         return despesa is null ? DespesaNaoEncontrada() : TypedResults.Ok(DespesaResponse.De(despesa));
+    }
+
+    private static async Task<Results<Ok<DespesaResponse>, ValidationProblem, ProblemHttpResult>> EditarDespesa(
+        Guid id, Guid despesaId, SalvarDespesaRequest requisicao, AppDbContext db, CancellationToken ct)
+    {
+        await using var transacao = await db.Database.BeginTransactionAsync(ct);
+
+        // Trava a despesa até o fim da transação. Duas edições da mesma despesa ao mesmo tempo
+        // passam a acontecer uma depois da outra, e a segunda já lê as partes que a primeira
+        // gravou. Sem a trava, a segunda regravaria partes antigas por cima das novas, e elas
+        // deixariam de somar o total.
+        await db.Database.ExecuteSqlAsync(
+            $"""SELECT 1 FROM "Expenses" WHERE "Id" = {despesaId} FOR UPDATE""", ct);
+
+        var despesa = await db.Expenses
+            .Include(d => d.Partes)
+            .FirstOrDefaultAsync(d => d.Id == despesaId && d.GroupId == id, ct);
+
+        if (despesa is null)
+        {
+            return DespesaNaoEncontrada();
+        }
+
+        var membros = await MembrosDoGrupoAsync(db, id, ct);
+        if (!ValidadorDeDespesa.TentarValidar(requisicao, membros, out var dados, out var erros))
+        {
+            return TypedResults.ValidationProblem(erros);
+        }
+
+        Aplicar(dados, despesa);
+        await db.SaveChangesAsync(ct);
+        await transacao.CommitAsync(ct);
+
+        return TypedResults.Ok(DespesaResponse.De(despesa));
+    }
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> RemoverDespesa(
+        Guid id, Guid despesaId, AppDbContext db, CancellationToken ct)
+    {
+        // As partes são apagadas em cascata pelo banco.
+        var removidas = await db.Expenses
+            .Where(d => d.Id == despesaId && d.GroupId == id)
+            .ExecuteDeleteAsync(ct);
+
+        return removidas == 0 ? DespesaNaoEncontrada() : TypedResults.NoContent();
     }
 
     private static async Task<HashSet<Guid>> MembrosDoGrupoAsync(AppDbContext db, Guid grupoId, CancellationToken ct) =>
