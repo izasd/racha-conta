@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RachaConta.Api/RachaConta.Api.csproj" />
+    <Project Path="src/RachaConta.Domain/RachaConta.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RachaConta.Tests/RachaConta.Tests.csproj" />
+  </Folder>
+</Solution>

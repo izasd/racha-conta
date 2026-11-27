@@ -1,0 +1,6 @@
+@RachaConta.Api_HostAddress = http://localhost:5294
+
+GET {{RachaConta.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
