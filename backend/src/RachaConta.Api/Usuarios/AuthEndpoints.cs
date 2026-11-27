@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +24,11 @@ public static class AuthEndpoints
 
         auth.MapPost("/login", Login)
             .WithSummary("Confere e-mail e senha e devolve um token JWT")
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
+
+        auth.MapGet("/eu", ObterUsuarioAtual)
+            .WithSummary("Devolve os dados de quem está logado")
+            .RequireAuthorization()
             .ProducesProblem(StatusCodes.Status401Unauthorized);
 
         return app;
@@ -110,6 +116,16 @@ public static class AuthEndpoints
 
         var token = tokens.Gerar(usuario);
         return TypedResults.Ok(new LoginResponse(token.Token, token.ExpiraEm, UsuarioResponse.De(usuario)));
+    }
+
+    private static async Task<Results<Ok<UsuarioResponse>, UnauthorizedHttpResult>> ObterUsuarioAtual(
+        ClaimsPrincipal principal, AppDbContext db, CancellationToken ct)
+    {
+        var id = principal.ObterIdDoUsuario();
+        var usuario = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id, ct);
+
+        // Token ainda válido de uma conta que não existe mais.
+        return usuario is null ? TypedResults.Unauthorized() : TypedResults.Ok(UsuarioResponse.De(usuario));
     }
 
     // A mesma mensagem para e-mail inexistente e senha errada, para não revelar quem tem conta.

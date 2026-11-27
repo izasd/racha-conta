@@ -30,7 +30,7 @@ Content-Type: application/json
   "senha": "curta"
 }
 
-### Entra e recebe o token JWT
+### Entra e recebe o token JWT (as requisições abaixo usam este token)
 # @name login
 POST {{RachaConta.Api_HostAddress}}/api/auth/login
 Content-Type: application/json
@@ -48,3 +48,11 @@ Content-Type: application/json
   "email": "ana@exemplo.com",
   "senha": "senha-errada"
 }
+
+### Dados de quem está logado
+GET {{RachaConta.Api_HostAddress}}/api/auth/eu
+Authorization: Bearer {{login.response.body.$.token}}
+Accept: application/json
+
+### Sem token -> 401
+GET {{RachaConta.Api_HostAddress}}/api/auth/eu
