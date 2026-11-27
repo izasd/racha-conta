@@ -22,6 +22,70 @@ namespace RachaConta.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("RachaConta.Api.Despesas.Expense", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PagoPorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TipoDivisao")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<long>("ValorCentavos")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PagoPorId");
+
+                    b.HasIndex("GroupId", "Data");
+
+                    b.ToTable("Expenses", t =>
+                        {
+                            t.HasCheckConstraint("CK_Expenses_ValorCentavos", "\"ValorCentavos\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("RachaConta.Api.Despesas.ExpenseShare", b =>
+                {
+                    b.Property<Guid>("ExpenseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("ValorCentavos")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("ExpenseId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ExpenseShares", t =>
+                        {
+                            t.HasCheckConstraint("CK_ExpenseShares_ValorCentavos", "\"ValorCentavos\" >= 0");
+                        });
+                });
+
             modelBuilder.Entity("RachaConta.Api.Grupos.Group", b =>
                 {
                     b.Property<Guid>("Id")
@@ -103,6 +167,36 @@ namespace RachaConta.Api.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("RachaConta.Api.Despesas.Expense", b =>
+                {
+                    b.HasOne("RachaConta.Api.Grupos.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RachaConta.Api.Usuarios.User", null)
+                        .WithMany()
+                        .HasForeignKey("PagoPorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RachaConta.Api.Despesas.ExpenseShare", b =>
+                {
+                    b.HasOne("RachaConta.Api.Despesas.Expense", null)
+                        .WithMany("Partes")
+                        .HasForeignKey("ExpenseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RachaConta.Api.Usuarios.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("RachaConta.Api.Grupos.Group", b =>
                 {
                     b.HasOne("RachaConta.Api.Usuarios.User", null)
@@ -129,6 +223,11 @@ namespace RachaConta.Api.Migrations
                     b.Navigation("Grupo");
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("RachaConta.Api.Despesas.Expense", b =>
+                {
+                    b.Navigation("Partes");
                 });
 
             modelBuilder.Entity("RachaConta.Api.Grupos.Group", b =>

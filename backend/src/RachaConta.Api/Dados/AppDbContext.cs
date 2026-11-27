@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RachaConta.Api.Despesas;
 using RachaConta.Api.Grupos;
 using RachaConta.Api.Usuarios;
 
@@ -9,6 +10,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<User> Users => Set<User>();
     public DbSet<Group> Groups => Set<Group>();
     public DbSet<GroupMember> GroupMembers => Set<GroupMember>();
+    public DbSet<Expense> Expenses => Set<Expense>();
+    public DbSet<ExpenseShare> ExpenseShares => Set<ExpenseShare>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -49,6 +52,50 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             membro.HasOne(m => m.Usuario)
                 .WithMany()
                 .HasForeignKey(m => m.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Expense>(despesa =>
+        {
+            // Última barreira contra valores impossíveis, caso a validação da API falhe.
+            despesa.ToTable(t => t.HasCheckConstraint("CK_Expenses_ValorCentavos", "\"ValorCentavos\" > 0"));
+
+            despesa.Property(d => d.Descricao).HasMaxLength(Expense.TamanhoMaximoDescricao);
+
+            // Texto ("Igual") em vez de número: o banco fica legível e a ordem do enum pode mudar.
+            despesa.Property(d => d.TipoDivisao).HasConversion<string>().HasMaxLength(20);
+
+            // As despesas são sempre lidas por grupo, da mais recente para a mais antiga.
+            despesa.HasIndex(d => new { d.GroupId, d.Data });
+
+            // Apagar um grupo apaga as despesas dele.
+            despesa.HasOne<Group>()
+                .WithMany()
+                .HasForeignKey(d => d.GroupId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            despesa.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(d => d.PagoPorId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ExpenseShare>(parte =>
+        {
+            // Zero é possível: 2 centavos divididos entre 3 pessoas dão 1 + 1 + 0.
+            parte.ToTable(t => t.HasCheckConstraint("CK_ExpenseShares_ValorCentavos", "\"ValorCentavos\" >= 0"));
+
+            parte.HasKey(p => new { p.ExpenseId, p.UserId });
+
+            // Apagar uma despesa apaga as partes dela.
+            parte.HasOne<Expense>()
+                .WithMany(d => d.Partes)
+                .HasForeignKey(p => p.ExpenseId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            parte.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(p => p.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }
