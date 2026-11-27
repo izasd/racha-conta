@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RachaConta.Api.Dados;
+using RachaConta.Api.Grupos;
 using RachaConta.Api.Usuarios;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -45,5 +46,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapAuthEndpoints();
+app.MapGrupoEndpoints();
 
 await app.RunAsync();

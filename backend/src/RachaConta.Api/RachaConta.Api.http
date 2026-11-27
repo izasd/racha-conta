@@ -56,3 +56,31 @@ Accept: application/json
 
 ### Sem token -> 401
 GET {{RachaConta.Api_HostAddress}}/api/auth/eu
+
+### Cria um grupo (quem cria já entra como membro)
+# @name criarGrupo
+POST {{RachaConta.Api_HostAddress}}/api/grupos
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nome": "Viagem para Floripa"
+}
+
+### Nome em branco -> 400
+POST {{RachaConta.Api_HostAddress}}/api/grupos
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nome": "   "
+}
+
+### Detalhes e membros do grupo criado acima
+GET {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+Accept: application/json
+
+### Grupo inexistente -> 404 (a mesma resposta de quem não é membro)
+GET {{RachaConta.Api_HostAddress}}/api/grupos/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{login.response.body.$.token}}
