@@ -29,3 +29,22 @@ Content-Type: application/json
   "email": "nao-e-email",
   "senha": "curta"
 }
+
+### Entra e recebe o token JWT
+# @name login
+POST {{RachaConta.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "ana@exemplo.com",
+  "senha": "senha-forte-123"
+}
+
+### Senha errada -> 401 (mesma resposta de e-mail sem conta)
+POST {{RachaConta.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "ana@exemplo.com",
+  "senha": "senha-errada"
+}

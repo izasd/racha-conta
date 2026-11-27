@@ -23,7 +23,9 @@ builder.Services.AddDbContext<AppDbContext>(opcoes => opcoes.UseNpgsql(connectio
 // Hash de senha do ASP.NET Core Identity: PBKDF2 com HMAC-SHA512, salt aleatório e 100 mil iterações.
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
+// Login com JWT (configuração na seção "Jwt").
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddAutenticacaoJwt(builder.Configuration);
 
 var app = builder.Build();
 
@@ -38,6 +40,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapAuthEndpoints();
 
