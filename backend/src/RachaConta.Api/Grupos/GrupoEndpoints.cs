@@ -18,6 +18,10 @@ public static class GrupoEndpoints
         grupos.MapGet("/", ListarGrupos)
             .WithSummary("Lista os grupos do usuário, do que ele entrou por último para o primeiro");
 
+        grupos.MapPost("/entrar/{codigoConvite}", EntrarNoGrupo)
+            .WithSummary("Entra no grupo do código de convite; para quem já é membro, só devolve o grupo")
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         // Daqui para baixo, só membros do grupo (ver AcessoDeMembros).
         var grupo = app.MapRotasDoGrupo().WithTags("Grupos");
 
@@ -72,6 +76,39 @@ public static class GrupoEndpoints
             .ToListAsync(ct);
 
         return TypedResults.Ok(grupos);
+    }
+
+    private static async Task<Results<Ok<GrupoResponse>, ProblemHttpResult>> EntrarNoGrupo(
+        string codigoConvite, ClaimsPrincipal principal, AppDbContext db, TimeProvider relogio, CancellationToken ct)
+    {
+        var grupoId = await db.Groups
+            .Where(g => g.CodigoConvite == codigoConvite)
+            .Select(g => (Guid?)g.Id)
+            .FirstOrDefaultAsync(ct);
+
+        if (grupoId is not Guid id)
+        {
+            return TypedResults.Problem(
+                detail: "Convite inválido. Confira o link ou peça um novo a alguém do grupo.",
+                statusCode: StatusCodes.Status404NotFound);
+        }
+
+        var usuarioId = principal.ObterIdDoUsuario();
+
+        if (!await db.GroupMembers.AnyAsync(m => m.GroupId == id && m.UserId == usuarioId, ct))
+        {
+            db.GroupMembers.Add(new GroupMember { GroupId = id, UserId = usuarioId, EntrouEm = relogio.GetUtcNow().UtcDateTime });
+            try
+            {
+                await db.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException ex) when (ex.EhViolacaoDeUnicidade())
+            {
+                // Outra requisição do mesmo usuário (ex.: clique duplo no link) entrou primeiro.
+            }
+        }
+
+        return TypedResults.Ok((await BuscarDetalhesAsync(db, id, ct))!);
     }
 
     private static async Task<Results<Ok<GrupoResponse>, ProblemHttpResult>> ObterGrupo(

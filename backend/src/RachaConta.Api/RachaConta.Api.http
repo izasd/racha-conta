@@ -89,3 +89,35 @@ Accept: application/json
 ### Grupo inexistente -> 404 (a mesma resposta de quem não é membro)
 GET {{RachaConta.Api_HostAddress}}/api/grupos/00000000-0000-0000-0000-000000000000
 Authorization: Bearer {{login.response.body.$.token}}
+
+### Segunda pessoa, que vai entrar pelo convite
+POST {{RachaConta.Api_HostAddress}}/api/auth/registrar
+Content-Type: application/json
+
+{
+  "nome": "Bruno Lima",
+  "email": "bruno@exemplo.com",
+  "senha": "senha-forte-123"
+}
+
+###
+# @name loginBruno
+POST {{RachaConta.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "bruno@exemplo.com",
+  "senha": "senha-forte-123"
+}
+
+### Antes de entrar, o Bruno não vê o grupo -> 404
+GET {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}
+Authorization: Bearer {{loginBruno.response.body.$.token}}
+
+### Bruno entra pelo código de convite (repetir não duplica: devolve o grupo de novo)
+POST {{RachaConta.Api_HostAddress}}/api/grupos/entrar/{{criarGrupo.response.body.$.codigoConvite}}
+Authorization: Bearer {{loginBruno.response.body.$.token}}
+
+### Convite inexistente -> 404
+POST {{RachaConta.Api_HostAddress}}/api/grupos/entrar/naoexiste123
+Authorization: Bearer {{loginBruno.response.body.$.token}}
