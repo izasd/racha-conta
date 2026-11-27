@@ -76,6 +76,11 @@ Content-Type: application/json
   "nome": "   "
 }
 
+### Lista os grupos do usuário (o último em que entrou vem primeiro)
+GET {{RachaConta.Api_HostAddress}}/api/grupos
+Authorization: Bearer {{login.response.body.$.token}}
+Accept: application/json
+
 ### Detalhes e membros do grupo criado acima
 GET {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}
 Authorization: Bearer {{login.response.body.$.token}}

@@ -15,6 +15,9 @@ public static class GrupoEndpoints
         grupos.MapPost("/", CriarGrupo)
             .WithSummary("Cria um grupo; quem cria já entra como membro");
 
+        grupos.MapGet("/", ListarGrupos)
+            .WithSummary("Lista os grupos do usuário, do que ele entrou por último para o primeiro");
+
         // Daqui para baixo, só membros do grupo (ver AcessoDeMembros).
         var grupo = app.MapRotasDoGrupo().WithTags("Grupos");
 
@@ -54,6 +57,21 @@ public static class GrupoEndpoints
 
         var detalhes = await BuscarDetalhesAsync(db, grupo.Id, ct);
         return TypedResults.Created($"/api/grupos/{grupo.Id}", detalhes);
+    }
+
+    private static async Task<Ok<List<GrupoResumoResponse>>> ListarGrupos(
+        ClaimsPrincipal principal, AppDbContext db, CancellationToken ct)
+    {
+        var usuarioId = principal.ObterIdDoUsuario();
+
+        var grupos = await db.GroupMembers
+            .Where(m => m.UserId == usuarioId)
+            .OrderByDescending(m => m.EntrouEm)
+            .ThenBy(m => m.GroupId)
+            .Select(m => new GrupoResumoResponse(m.Grupo.Id, m.Grupo.Nome, m.Grupo.Membros.Count))
+            .ToListAsync(ct);
+
+        return TypedResults.Ok(grupos);
     }
 
     private static async Task<Results<Ok<GrupoResponse>, ProblemHttpResult>> ObterGrupo(
