@@ -1,6 +1,31 @@
 @RachaConta.Api_HostAddress = http://localhost:5294
 
-GET {{RachaConta.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Cria uma conta
+POST {{RachaConta.Api_HostAddress}}/api/auth/registrar
+Content-Type: application/json
 
-###
+{
+  "nome": "Ana Souza",
+  "email": "ana@exemplo.com",
+  "senha": "senha-forte-123"
+}
+
+### Mesmo e-mail de novo (maiúsculas não contam) -> 409
+POST {{RachaConta.Api_HostAddress}}/api/auth/registrar
+Content-Type: application/json
+
+{
+  "nome": "Outra Ana",
+  "email": "ANA@exemplo.com",
+  "senha": "senha-forte-123"
+}
+
+### Dados inválidos -> 400 com o erro de cada campo
+POST {{RachaConta.Api_HostAddress}}/api/auth/registrar
+Content-Type: application/json
+
+{
+  "nome": " ",
+  "email": "nao-e-email",
+  "senha": "curta"
+}

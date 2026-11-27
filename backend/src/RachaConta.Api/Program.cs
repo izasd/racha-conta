@@ -1,19 +1,37 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RachaConta.Api.Dados;
+using RachaConta.Api.Usuarios;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+// Todos os erros (validação, 401, 404, 409, 500...) saem no formato ProblemDetails (RFC 9457).
+builder.Services.AddProblemDetails();
+
+// Em Development o padrão é lançar exceção quando o corpo da requisição é inválido
+// (JSON malformado, corpo vazio), o que o UseExceptionHandler transformaria em 500.
+// Assim a resposta é 400 em qualquer ambiente, como já acontece em produção.
+builder.Services.Configure<RouteHandlerOptions>(opcoes => opcoes.ThrowOnBadRequest = false);
 
 var connectionString = builder.Configuration.GetConnectionString("RachaConta")
     ?? throw new InvalidOperationException("A connection string 'RachaConta' não foi configurada.");
 builder.Services.AddDbContext<AppDbContext>(opcoes => opcoes.UseNpgsql(connectionString));
 
+// Hash de senha do ASP.NET Core Identity: PBKDF2 com HMAC-SHA512, salt aleatório e 100 mil iterações.
+builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+
+builder.Services.AddSingleton(TimeProvider.System);
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Exceções não tratadas viram 500 e respostas de erro sem corpo (ex.: 401, rota
+// inexistente) ganham um corpo ProblemDetails.
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -21,28 +39,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+app.MapAuthEndpoints();
 
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
-
-app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
+await app.RunAsync();
