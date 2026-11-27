@@ -1,0 +1,30 @@
+# Banco de dados para desenvolvimento (a API e o frontend entram aqui na Etapa 8).
+#
+#   docker compose up -d     # sobe o PostgreSQL em segundo plano
+#   docker compose down      # para tudo (os dados ficam no volume)
+#   docker compose down -v   # para tudo e APAGA os dados
+name: racha-conta
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: rachaconta
+      POSTGRES_USER: rachaconta
+      POSTGRES_PASSWORD: rachaconta # senha apenas para desenvolvimento local
+    ports:
+      # Porta 5434 no host para não conflitar com um PostgreSQL instalado na máquina (5432)
+      # nem com o banco do encurtador (5433).
+      - "5434:5432"
+    volumes:
+      # A partir do PostgreSQL 18 a imagem guarda os dados em /var/lib/postgresql/18/docker,
+      # por isso o volume é montado em /var/lib/postgresql (e não em .../data).
+      - postgres-dados:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rachaconta -d rachaconta"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-dados:
