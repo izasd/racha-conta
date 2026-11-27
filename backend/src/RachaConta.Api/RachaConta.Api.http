@@ -121,3 +121,34 @@ Authorization: Bearer {{loginBruno.response.body.$.token}}
 ### Convite inexistente -> 404
 POST {{RachaConta.Api_HostAddress}}/api/grupos/entrar/naoexiste123
 Authorization: Bearer {{loginBruno.response.body.$.token}}
+
+### Lança uma despesa: R$ 100,01 pagos pela Ana, divididos entre Ana e Bruno (5001 + 5000)
+# @name lancarDespesa
+POST {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/despesas
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "descricao": "Jantar",
+  "valorCentavos": 10001,
+  "pagoPorId": "{{login.response.body.$.usuario.id}}",
+  "data": "2026-11-27",
+  "participantes": ["{{login.response.body.$.usuario.id}}", "{{loginBruno.response.body.$.usuario.id}}"]
+}
+
+### Campos vazios -> 400 com o erro de cada campo
+POST {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/despesas
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{}
+
+### Lista as despesas do grupo (a mais recente primeiro)
+GET {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/despesas
+Authorization: Bearer {{loginBruno.response.body.$.token}}
+Accept: application/json
+
+### Uma despesa e a parte de cada participante
+GET {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/despesas/{{lancarDespesa.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+Accept: application/json
