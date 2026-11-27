@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using RachaConta.Api.Dados;
+using RachaConta.Api.Saldos;
 using RachaConta.Api.Usuarios;
 
 namespace RachaConta.Api.Grupos;
@@ -26,7 +27,7 @@ public static class GrupoEndpoints
         var grupo = app.MapRotasDoGrupo().WithTags("Grupos");
 
         grupo.MapGet("/", ObterGrupo)
-            .WithSummary("Detalhes e membros do grupo")
+            .WithSummary("Detalhes do grupo e os membros, com o saldo de cada um")
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         return app;
@@ -119,20 +120,39 @@ public static class GrupoEndpoints
         return grupo is null ? AcessoDeMembros.GrupoNaoEncontrado() : TypedResults.Ok(grupo);
     }
 
-    /// <summary>Grupo com os membros na ordem em que entraram.</summary>
-    private static Task<GrupoResponse?> BuscarDetalhesAsync(AppDbContext db, Guid id, CancellationToken ct) =>
-        db.Groups
+    /// <summary>Grupo com os membros na ordem em que entraram e o saldo de cada um.</summary>
+    private static async Task<GrupoResponse?> BuscarDetalhesAsync(AppDbContext db, Guid id, CancellationToken ct)
+    {
+        var grupo = await db.Groups
             .Where(g => g.Id == id)
-            .Select(g => new GrupoResponse(
+            .Select(g => new
+            {
                 g.Id,
                 g.Nome,
                 g.CodigoConvite,
                 g.CriadoPorId,
                 g.CriadoEm,
-                g.Membros
+                Membros = g.Membros
                     .OrderBy(m => m.EntrouEm)
                     .ThenBy(m => m.UserId)
-                    .Select(m => new MembroResponse(m.UserId, m.Usuario.Nome, m.EntrouEm))
-                    .ToList()))
+                    .Select(m => new { m.UserId, m.Usuario.Nome, m.EntrouEm })
+                    .ToList(),
+            })
             .FirstOrDefaultAsync(ct);
+
+        if (grupo is null)
+        {
+            return null;
+        }
+
+        var saldos = await SaldosDoGrupo.CalcularAsync(db, id, grupo.Membros.Select(m => m.UserId), ct);
+
+        return new GrupoResponse(
+            grupo.Id,
+            grupo.Nome,
+            grupo.CodigoConvite,
+            grupo.CriadoPorId,
+            grupo.CriadoEm,
+            grupo.Membros.Select(m => new MembroResponse(m.UserId, m.Nome, m.EntrouEm, saldos[m.UserId])).ToList());
+    }
 }
