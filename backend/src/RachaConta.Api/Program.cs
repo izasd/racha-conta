@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using RachaConta.Api.Dados;
 using RachaConta.Api.Despesas;
 using RachaConta.Api.Grupos;
+using RachaConta.Api.Saldos;
 using RachaConta.Api.Usuarios;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -55,5 +56,6 @@ app.UseAuthorization();
 app.MapAuthEndpoints();
 app.MapGrupoEndpoints();
 app.MapDespesaEndpoints();
+app.MapSaldoEndpoints();
 
 await app.RunAsync();
