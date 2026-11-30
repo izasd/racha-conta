@@ -1,0 +1,67 @@
+/* Login e cadastro: o formulário e, ao lado (ou abaixo, no celular), o que o app faz. */
+
+.pagina-conta {
+  display: grid;
+  gap: 3rem;
+  align-items: start;
+}
+
+@media (min-width: 56rem) {
+  .pagina-conta {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-areas: 'apresentacao formulario';
+    gap: 4rem;
+  }
+
+  .coluna-apresentacao {
+    grid-area: apresentacao;
+  }
+
+  .formulario-conta {
+    grid-area: formulario;
+  }
+}
+
+.formulario-conta {
+  display: grid;
+  gap: 2.5rem;
+  max-width: 26rem;
+}
+
+.bloco {
+  display: grid;
+  gap: 1.5rem;
+}
+
+form {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.botao[type='submit'] {
+  margin-top: 0.4rem;
+}
+
+.subtitulo,
+.troca-pagina {
+  color: var(--texto-suave);
+}
+
+.aviso {
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--azul);
+  background: var(--realce);
+}
+
+.visitante {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--pauta);
+}
+
+.visitante p {
+  max-width: 44ch;
+  color: var(--texto-suave);
+}

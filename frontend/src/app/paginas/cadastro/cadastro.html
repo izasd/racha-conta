@@ -1,0 +1,58 @@
+<div class="pagina-conta">
+  <div class="formulario-conta">
+    <section class="bloco" aria-labelledby="titulo-cadastro">
+      <h1 id="titulo-cadastro">Criar conta</h1>
+
+      @if (veioDeConvite) {
+        <p class="aviso" role="status">Crie sua conta para aceitar o convite do grupo.</p>
+      } @else {
+        <p class="subtitulo">Depois é só criar um grupo e mandar o link de convite para a turma.</p>
+      }
+
+      <form [formGroup]="formulario" (ngSubmit)="cadastrar()" novalidate>
+        <div class="campo">
+          <label for="nome">Nome</label>
+          <input id="nome" type="text" formControlName="nome" autocomplete="name"
+            [attr.aria-invalid]="mensagem('nome') !== null" aria-describedby="dica-nome erro-nome">
+          <span id="dica-nome" class="ajuda">É como o grupo vai ver você.</span>
+          @if (mensagem('nome'); as texto) {
+            <span id="erro-nome" class="erro-campo">{{ texto }}</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" formControlName="email" autocomplete="email"
+            [attr.aria-invalid]="mensagem('email') !== null" aria-describedby="erro-email">
+          @if (mensagem('email'); as texto) {
+            <span id="erro-email" class="erro-campo">{{ texto }}</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <input id="senha" type="password" formControlName="senha" autocomplete="new-password"
+            [attr.aria-invalid]="mensagem('senha') !== null" aria-describedby="dica-senha erro-senha">
+          <span id="dica-senha" class="ajuda">De 8 a 128 caracteres.</span>
+          @if (mensagem('senha'); as texto) {
+            <span id="erro-senha" class="erro-campo">{{ texto }}</span>
+          }
+        </div>
+
+        @if (erro(); as texto) {
+          <p class="aviso-erro" role="alert">{{ texto }}</p>
+        }
+
+        <button class="botao" type="submit" [disabled]="enviando()">Criar conta</button>
+      </form>
+
+      <p class="troca-pagina">
+        Já tem conta? <a routerLink="/entrar" queryParamsHandling="preserve">Entrar</a>
+      </p>
+    </section>
+  </div>
+
+  <div class="coluna-apresentacao">
+    <app-apresentacao />
+  </div>
+</div>
