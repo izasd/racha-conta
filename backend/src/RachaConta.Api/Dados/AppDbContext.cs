@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using RachaConta.Api.Despesas;
 using RachaConta.Api.Grupos;
+using RachaConta.Api.Pagamentos;
 using RachaConta.Api.Usuarios;
 using RachaConta.Domain;
 
@@ -13,6 +14,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<GroupMember> GroupMembers => Set<GroupMember>();
     public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<ExpenseShare> ExpenseShares => Set<ExpenseShare>();
+    public DbSet<Settlement> Settlements => Set<Settlement>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -103,6 +105,34 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             parte.HasOne<User>()
                 .WithMany()
                 .HasForeignKey(p => p.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Settlement>(pagamento =>
+        {
+            pagamento.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_Settlements_ValorCentavos", "\"ValorCentavos\" > 0");
+                t.HasCheckConstraint("CK_Settlements_DeParaDiferentes", "\"DeUserId\" <> \"ParaUserId\"");
+            });
+
+            // Os pagamentos são sempre lidos por grupo (saldos e histórico).
+            pagamento.HasIndex(p => new { p.GroupId, p.Data });
+
+            // Apagar um grupo apaga os pagamentos dele.
+            pagamento.HasOne<Group>()
+                .WithMany()
+                .HasForeignKey(p => p.GroupId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            pagamento.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(p => p.DeUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            pagamento.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(p => p.ParaUserId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

@@ -141,6 +141,46 @@ namespace RachaConta.Api.Migrations
                     b.ToTable("GroupMembers");
                 });
 
+            modelBuilder.Entity("RachaConta.Api.Pagamentos.Settlement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("DeUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ParaUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("ValorCentavos")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeUserId");
+
+                    b.HasIndex("ParaUserId");
+
+                    b.HasIndex("GroupId", "Data");
+
+                    b.ToTable("Settlements", t =>
+                        {
+                            t.HasCheckConstraint("CK_Settlements_DeParaDiferentes", "\"DeUserId\" <> \"ParaUserId\"");
+
+                            t.HasCheckConstraint("CK_Settlements_ValorCentavos", "\"ValorCentavos\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("RachaConta.Api.Usuarios.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -228,6 +268,27 @@ namespace RachaConta.Api.Migrations
                     b.Navigation("Grupo");
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("RachaConta.Api.Pagamentos.Settlement", b =>
+                {
+                    b.HasOne("RachaConta.Api.Usuarios.User", null)
+                        .WithMany()
+                        .HasForeignKey("DeUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RachaConta.Api.Grupos.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RachaConta.Api.Usuarios.User", null)
+                        .WithMany()
+                        .HasForeignKey("ParaUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("RachaConta.Api.Despesas.Expense", b =>
