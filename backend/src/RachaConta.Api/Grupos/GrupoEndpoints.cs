@@ -17,7 +17,7 @@ public static class GrupoEndpoints
             .WithSummary("Cria um grupo; quem cria já entra como membro");
 
         grupos.MapGet("/", ListarGrupos)
-            .WithSummary("Lista os grupos do usuário, do que ele entrou por último para o primeiro");
+            .WithSummary("Lista os grupos do usuário, com o saldo dele em cada um, do que ele entrou por último para o primeiro");
 
         grupos.MapPost("/entrar/{codigoConvite}", EntrarNoGrupo)
             .WithSummary("Entra no grupo do código de convite; para quem já é membro, só devolve o grupo")
@@ -73,10 +73,14 @@ public static class GrupoEndpoints
             .Where(m => m.UserId == usuarioId)
             .OrderByDescending(m => m.EntrouEm)
             .ThenBy(m => m.GroupId)
-            .Select(m => new GrupoResumoResponse(m.Grupo.Id, m.Grupo.Nome, m.Grupo.Membros.Count))
+            .Select(m => new { m.Grupo.Id, m.Grupo.Nome, QuantidadeDeMembros = m.Grupo.Membros.Count })
             .ToListAsync(ct);
 
-        return TypedResults.Ok(grupos);
+        var saldos = await SaldosDoUsuario.PorGrupoAsync(db, usuarioId, ct);
+
+        return TypedResults.Ok(grupos
+            .Select(g => new GrupoResumoResponse(g.Id, g.Nome, g.QuantidadeDeMembros, saldos.GetValueOrDefault(g.Id)))
+            .ToList());
     }
 
     private static async Task<Results<Ok<GrupoResponse>, ProblemHttpResult>> EntrarNoGrupo(

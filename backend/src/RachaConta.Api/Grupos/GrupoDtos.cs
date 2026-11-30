@@ -2,7 +2,11 @@ namespace RachaConta.Api.Grupos;
 
 public record CriarGrupoRequest(string? Nome);
 
-public record GrupoResumoResponse(Guid Id, string Nome, int QuantidadeDeMembros);
+/// <summary>
+/// Um grupo na lista de quem está logado. O saldo é o dessa pessoa no grupo, em centavos.
+/// Positivo: tem a receber. Negativo: deve.
+/// </summary>
+public record GrupoResumoResponse(Guid Id, string Nome, int QuantidadeDeMembros, long SaldoCentavos);
 
 /// <summary>
 /// Membros não veem o e-mail uns dos outros: o convite é um link que pode circular.
