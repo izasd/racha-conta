@@ -41,6 +41,13 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/despesa/despesa').then((m) => m.FormularioDeDespesa),
   },
   {
+    // Vindo de uma sugestão: ?de=...&para=...&valor=... (em centavos).
+    path: 'grupos/:id/pagamentos/novo',
+    title: 'Registrar pagamento | RachaConta',
+    canActivate: [somenteAutenticado],
+    loadComponent: () => import('./paginas/pagamento/pagamento').then((m) => m.FormularioDePagamento),
+  },
+  {
     path: 'convite/:codigo',
     title: 'Convite | RachaConta',
     canActivate: [somenteAutenticado],

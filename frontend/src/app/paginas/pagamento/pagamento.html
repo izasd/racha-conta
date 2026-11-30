@@ -1,0 +1,83 @@
+@if (grupo.error()) {
+  <section class="nao-encontrado" aria-labelledby="titulo-erro">
+    <h1 id="titulo-erro">Grupo não encontrado</h1>
+    <p>Ele não existe ou você não faz parte dele.</p>
+    <a routerLink="/grupos">Ver seus grupos</a>
+  </section>
+} @else if (pronto()) {
+  <form class="formulario" (submit)="$event.preventDefault(); registrar()" novalidate>
+    <header class="topo">
+      <a class="voltar" [routerLink]="['/grupos', id()]">{{ grupo.value()?.nome }}</a>
+      <h1>Registrar pagamento</h1>
+      <p class="suave">Quando alguém passa dinheiro para outra pessoa do grupo para acertar as contas.</p>
+    </header>
+
+    <div class="linha-dupla">
+      <div class="campo">
+        <label for="de">Quem pagou</label>
+        <select id="de" (change)="deId.set(texto($event))" [attr.aria-invalid]="erro('deId') !== null"
+          aria-describedby="erro-de">
+          @for (membro of membros(); track membro.id) {
+            <option [value]="membro.id" [selected]="membro.id === deId()">{{ nomes().get(membro.id) }}</option>
+          }
+        </select>
+        @if (erro('deId'); as mensagem) {
+          <span id="erro-de" class="erro-campo">{{ mensagem }}</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="para">Para quem</label>
+        <select id="para" (change)="paraId.set(texto($event))" [attr.aria-invalid]="erro('paraId') !== null"
+          aria-describedby="erro-para">
+          @for (membro of membros(); track membro.id) {
+            <option [value]="membro.id" [selected]="membro.id === paraId()">{{ nomes().get(membro.id) }}</option>
+          }
+        </select>
+        @if (erro('paraId'); as mensagem) {
+          <span id="erro-para" class="erro-campo">{{ mensagem }}</span>
+        }
+      </div>
+    </div>
+
+    <div class="linha-dupla">
+      <div class="campo">
+        <label for="valor">Valor</label>
+        <div class="com-prefixo">
+          <span aria-hidden="true">R$</span>
+          <input id="valor" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"
+            [value]="valorTexto()" (input)="valorTexto.set(texto($event))"
+            [attr.aria-invalid]="erro('valor') !== null" aria-describedby="ajuda-valor erro-valor">
+        </div>
+        @if (veioDeSugestao()) {
+          <span id="ajuda-valor" class="ajuda">É o valor que acerta as contas. Mude se foi pago só uma parte.</span>
+        }
+        @if (erro('valor'); as mensagem) {
+          <span id="erro-valor" class="erro-campo">{{ mensagem }}</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="data">Data</label>
+        <input id="data" type="date" [value]="data()" (input)="data.set(texto($event))"
+          [attr.aria-invalid]="erro('data') !== null" aria-describedby="erro-data">
+        @if (erro('data'); as mensagem) {
+          <span id="erro-data" class="erro-campo">{{ mensagem }}</span>
+        }
+      </div>
+    </div>
+
+    <p class="frase tinta" aria-live="polite">{{ frase() ?? '' }}</p>
+
+    @if (erroGeral(); as mensagem) {
+      <p class="aviso-erro" role="alert">{{ mensagem }}</p>
+    }
+
+    <div class="botoes">
+      <button class="botao" type="submit" [disabled]="salvando()">Registrar pagamento</button>
+      <a class="botao botao-secundario" [routerLink]="['/grupos', id()]">Cancelar</a>
+    </div>
+  </form>
+} @else {
+  <p class="suave">Carregando...</p>
+}
