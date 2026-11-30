@@ -8,4 +8,7 @@ public enum TipoDivisao
 
     /// <summary>Cada um informa quanto deve, em centavos (ver <see cref="Divisao.TentarDividirPorValor"/>).</summary>
     PorValor,
+
+    /// <summary>Cada um informa uma porcentagem do total (ver <see cref="Divisao.TentarDividirPorPorcentagem"/>).</summary>
+    PorPorcentagem,
 }
