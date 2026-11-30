@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using RachaConta.Api.Atividades;
 using RachaConta.Api.Dados;
 using RachaConta.Api.Despesas;
 using RachaConta.Api.Grupos;
@@ -59,5 +60,6 @@ app.MapGrupoEndpoints();
 app.MapDespesaEndpoints();
 app.MapSaldoEndpoints();
 app.MapPagamentoEndpoints();
+app.MapAtividadeEndpoints();
 
 await app.RunAsync();

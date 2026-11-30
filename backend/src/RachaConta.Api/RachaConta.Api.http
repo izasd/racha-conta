@@ -230,6 +230,11 @@ Content-Type: application/json
   "data": "2026-11-30"
 }
 
+### Histórico de despesas e pagamentos (o mais recente primeiro)
+GET {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/atividades
+Authorization: Bearer {{login.response.body.$.token}}
+Accept: application/json
+
 ### Edita a despesa (substitui tudo): agora R$ 90,00 pagos pelo Bruno, só para ele mesmo
 PUT {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/despesas/{{lancarDespesa.response.body.$.id}}
 Authorization: Bearer {{loginBruno.response.body.$.token}}
