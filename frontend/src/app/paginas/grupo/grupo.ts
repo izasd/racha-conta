@@ -42,8 +42,11 @@ export class PaginaDoGrupo {
 
   protected readonly meuSaldo = computed(() => this.membros().find((m) => m.id === this.euId)?.saldoCentavos ?? 0);
 
-  /** "Você, Bruno, Carla e Diego" */
-  protected readonly pessoas = computed(() => LISTA.format(this.membros().map((m) => this.nome(m.id, m.nome))));
+  /** "Você, Bruno, Carla e Diego": quem está vendo vem primeiro, depois os outros na ordem em que entraram. */
+  protected readonly pessoas = computed(() => {
+    const outros = this.membros().filter((m) => m.id !== this.euId).map((m) => m.nome);
+    return LISTA.format(this.membros().length > outros.length ? ['Você', ...outros] : outros);
+  });
 
   /** Quem não é membro recebe o mesmo 404 de um grupo que não existe. */
   protected readonly naoEncontrado = computed(() => {

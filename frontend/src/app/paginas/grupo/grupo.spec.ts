@@ -113,6 +113,12 @@ describe('PaginaDoGrupo', () => {
     expect(texto(pagina.querySelector('.frase'))).toBe('Você deve R$ 291,52 no grupo.');
   });
 
+  it('põe "Você" no começo da lista de pessoas, mesmo quando entrou depois', async () => {
+    await responder({ ...grupo, membros: [grupo.membros[1], grupo.membros[0], grupo.membros[2]] });
+
+    expect(texto(pagina.querySelector('.pessoas'))).toBe('Você, Bruno e Carla');
+  });
+
   it('diz quando a pessoa está quite', async () => {
     await responder({ ...grupo, membros: grupo.membros.map((m) => ({ ...m, saldoCentavos: 0 })) });
 
