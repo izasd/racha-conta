@@ -38,7 +38,7 @@ public static class DespesaEndpoints
     private static async Task<Results<Created<DespesaResponse>, ValidationProblem>> LancarDespesa(
         Guid id, SalvarDespesaRequest requisicao, AppDbContext db, TimeProvider relogio, CancellationToken ct)
     {
-        var membros = await MembrosDoGrupoAsync(db, id, ct);
+        var membros = await MembrosDoGrupo.IdsAsync(db, id, ct);
         if (!ValidadorDeDespesa.TentarValidar(requisicao, membros, out var dados, out var erros))
         {
             return TypedResults.ValidationProblem(erros);
@@ -103,7 +103,7 @@ public static class DespesaEndpoints
             return DespesaNaoEncontrada();
         }
 
-        var membros = await MembrosDoGrupoAsync(db, id, ct);
+        var membros = await MembrosDoGrupo.IdsAsync(db, id, ct);
         if (!ValidadorDeDespesa.TentarValidar(requisicao, membros, out var dados, out var erros))
         {
             return TypedResults.ValidationProblem(erros);
@@ -126,9 +126,6 @@ public static class DespesaEndpoints
 
         return removidas == 0 ? DespesaNaoEncontrada() : TypedResults.NoContent();
     }
-
-    private static async Task<HashSet<Guid>> MembrosDoGrupoAsync(AppDbContext db, Guid grupoId, CancellationToken ct) =>
-        (await db.GroupMembers.Where(m => m.GroupId == grupoId).Select(m => m.UserId).ToListAsync(ct)).ToHashSet();
 
     /// <summary>
     /// Copia os dados validados para a despesa e grava a parte de cada participante: atualiza quem

@@ -218,6 +218,18 @@ GET {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/
 Authorization: Bearer {{loginBruno.response.body.$.token}}
 Accept: application/json
 
+### Registra um pagamento: o Bruno pagou R$ 50,00 à Ana (os campos são os mesmos de uma sugestão)
+POST {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/pagamentos
+Authorization: Bearer {{loginBruno.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "deId": "{{loginBruno.response.body.$.usuario.id}}",
+  "paraId": "{{login.response.body.$.usuario.id}}",
+  "valorCentavos": 5000,
+  "data": "2026-11-30"
+}
+
 ### Edita a despesa (substitui tudo): agora R$ 90,00 pagos pelo Bruno, só para ele mesmo
 PUT {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/despesas/{{lancarDespesa.response.body.$.id}}
 Authorization: Bearer {{loginBruno.response.body.$.token}}

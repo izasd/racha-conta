@@ -10,8 +10,8 @@ public static class SaldosDoGrupo
     public static async Task<IReadOnlyDictionary<Guid, long>> CalcularAsync(
         AppDbContext db, Guid grupoId, IEnumerable<Guid> membros, CancellationToken ct)
     {
-        // Uma consulta só para as despesas e as partes: todas vêm do mesmo instante do banco,
-        // então uma edição acontecendo em paralelo não aparece pela metade.
+        // Cada despesa vem inteira, com as partes, numa consulta só: uma edição acontecendo em
+        // paralelo nunca aparece pela metade, e as partes sempre somam o total.
         var despesas = await db.Expenses
             .Where(d => d.GroupId == grupoId)
             .Select(d => new
@@ -22,10 +22,15 @@ public static class SaldosDoGrupo
             })
             .ToListAsync(ct);
 
+        var pagamentos = await db.Settlements
+            .Where(p => p.GroupId == grupoId)
+            .Select(p => new Pagamento(p.DeUserId, p.ParaUserId, p.ValorCentavos))
+            .ToListAsync(ct);
+
         return CalculoDeSaldos.Calcular(
             membros,
             despesas.Select(d => new DespesaDividida(
                 d.PagoPorId, d.ValorCentavos, d.Partes.ToDictionary(p => p.UserId, p => p.ValorCentavos))),
-            pagamentos: []); // A API ainda não registra pagamentos entre membros.
+            pagamentos);
     }
 }
