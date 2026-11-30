@@ -213,6 +213,11 @@ GET {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/
 Authorization: Bearer {{loginBruno.response.body.$.token}}
 Accept: application/json
 
+### Quem paga quem para todo mundo ficar quite
+GET {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/sugestoes
+Authorization: Bearer {{loginBruno.response.body.$.token}}
+Accept: application/json
+
 ### Edita a despesa (substitui tudo): agora R$ 90,00 pagos pelo Bruno, só para ele mesmo
 PUT {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/despesas/{{lancarDespesa.response.body.$.id}}
 Authorization: Bearer {{loginBruno.response.body.$.token}}
