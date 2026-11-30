@@ -1,0 +1,31 @@
+@if (itens().length === 0) {
+  <p class="vazio">Nada lançado ainda. A primeira despesa do grupo aparece aqui.</p>
+} @else {
+  <ol class="lista">
+    @for (item of itens(); track item.id) {
+      <li class="item" [class.pagamento]="item.tipo === 'pagamento'">
+        <span class="dia">
+          @if (item.mostrarData) {
+            <time [attr.datetime]="item.data">
+              <span class="numero tinta">{{ item.data | date: 'd' }}</span>
+              <span class="mes">{{ item.data | date: 'MMM' }}</span>
+            </time>
+          }
+        </span>
+
+        <span class="titulo">
+          @if (item.tipo === 'despesa') {
+            <a [routerLink]="['/grupos', grupoId(), 'despesas', item.id]">{{ item.titulo }}</a>
+          } @else {
+            {{ item.titulo }}
+          }
+        </span>&ngsp;
+        <span class="valor tinta">{{ reais(item.valorCentavos) }}</span>&ngsp;
+        <span class="detalhe">{{ item.detalhe }}</span>
+        @if (item.paraVoce; as paraVoce) {
+          &ngsp;<span class="para-voce" [class]="paraVoce.situacao">{{ paraVoce.texto }}</span>
+        }
+      </li>
+    }
+  </ol>
+}

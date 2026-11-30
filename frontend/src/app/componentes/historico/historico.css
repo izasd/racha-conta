@@ -1,0 +1,112 @@
+.vazio {
+  color: var(--texto-suave);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--pauta);
+}
+
+/*
+ * Linha de caderno: o dia à esquerda da margem vermelha, o lançamento à direita. A margem é
+ * desenhada no fundo de cada item para continuar sem falhas de um item para o outro.
+ */
+.item {
+  --largura-dia: 3.25rem;
+
+  display: grid;
+  grid-template-columns: var(--largura-dia) minmax(0, 1fr) auto;
+  grid-template-areas:
+    'dia titulo valor'
+    'dia detalhe para-voce';
+  column-gap: 0.9rem;
+  row-gap: 0.1rem;
+  align-items: baseline;
+  padding-block: 0.7rem;
+  border-bottom: 1px solid var(--pauta);
+  background-image: linear-gradient(
+    to right,
+    transparent var(--largura-dia),
+    var(--margem) var(--largura-dia),
+    var(--margem) calc(var(--largura-dia) + 1.5px),
+    transparent 0
+  );
+}
+
+/* No celular, o título ganha a linha inteira e o valor desce para a linha de quem pagou. */
+@media (max-width: 30rem) {
+  .item {
+    grid-template-areas:
+      'dia titulo titulo'
+      'dia detalhe valor'
+      'dia para-voce para-voce';
+  }
+}
+
+.dia {
+  grid-area: dia;
+  align-self: start;
+  padding-right: 0.6rem;
+  text-align: right;
+}
+
+time {
+  display: grid;
+  line-height: 1.1;
+}
+
+.numero {
+  font-size: var(--t1);
+}
+
+.mes {
+  color: var(--texto-suave);
+  font-size: var(--t-1);
+}
+
+.titulo {
+  grid-area: titulo;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.titulo a {
+  color: var(--texto);
+  text-decoration-color: var(--pauta);
+}
+
+.titulo a:hover {
+  color: var(--azul);
+  text-decoration-color: currentColor;
+}
+
+.pagamento .titulo {
+  font-weight: 400;
+}
+
+.valor {
+  grid-area: valor;
+  text-align: right;
+}
+
+.detalhe,
+.para-voce {
+  font-size: var(--t-1);
+}
+
+.detalhe {
+  grid-area: detalhe;
+  color: var(--texto-suave);
+}
+
+.para-voce {
+  grid-area: para-voce;
+  font-weight: 600;
+  text-align: right;
+}
+
+.para-voce.quite {
+  font-weight: 400;
+}

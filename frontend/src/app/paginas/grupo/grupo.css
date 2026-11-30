@@ -1,0 +1,149 @@
+.pagina-grupo {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.topo {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.voltar {
+  justify-self: start;
+  font-size: var(--t-1);
+}
+
+h1 {
+  overflow-wrap: anywhere;
+}
+
+.pessoas {
+  color: var(--texto-suave);
+}
+
+.convite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.6rem;
+}
+
+.copiado {
+  color: var(--verde);
+  font-size: var(--t-1);
+  font-weight: 600;
+}
+
+.copiar-a-mao {
+  max-width: 34rem;
+  margin-top: 0.5rem;
+}
+
+/* O saldo de quem está vendo, escrito à mão: é a primeira coisa que se procura no grupo. */
+.meu-saldo {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 1.5rem;
+  border-block: 1px solid var(--pauta);
+}
+
+.frase {
+  font-size: clamp(var(--t3), 4.5vw, var(--t5));
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.colunas {
+  display: grid;
+  gap: 3rem;
+  align-items: start;
+}
+
+@media (min-width: 60rem) {
+  .colunas {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 4rem;
+  }
+}
+
+.contas,
+.contas section,
+.historico {
+  display: grid;
+  gap: 1rem;
+}
+
+.contas {
+  gap: 3rem;
+}
+
+.acertos,
+.saldos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acertos li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--pauta);
+}
+
+.acertos li:first-child {
+  border-top: 1px solid var(--pauta);
+}
+
+.quem {
+  flex: 1 1 12rem;
+}
+
+.acertos .valor {
+  font-size: var(--t1);
+}
+
+/* Cada saldo escrito sobre uma linha da pauta. */
+.saldos {
+  border-top: 1px solid var(--pauta);
+}
+
+.saldos li {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  height: var(--linha);
+  padding: 0 0.25rem 0.45rem;
+}
+
+.saldos .nome {
+  flex: 1;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.situacao {
+  color: var(--texto-suave);
+  font-size: var(--t-1);
+}
+
+.saldos .tinta {
+  font-size: var(--t1);
+}
+
+.nao-encontrado {
+  display: grid;
+  gap: 1rem;
+  max-width: 46ch;
+}

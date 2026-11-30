@@ -21,6 +21,13 @@ export const routes: Routes = [
     canActivate: [somenteAutenticado],
     loadComponent: () => import('./paginas/grupos/grupos').then((m) => m.Grupos),
   },
+  {
+    // O título muda para o nome do grupo quando ele carrega.
+    path: 'grupos/:id',
+    title: 'Grupo | RachaConta',
+    canActivate: [somenteAutenticado],
+    loadComponent: () => import('./paginas/grupo/grupo').then((m) => m.PaginaDoGrupo),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'grupos' },
   { path: '**', redirectTo: 'grupos' },
 ];
