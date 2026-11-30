@@ -57,6 +57,15 @@ Accept: application/json
 ### Sem token -> 401
 GET {{RachaConta.Api_HostAddress}}/api/auth/eu
 
+### Entra como visitante: conta temporária com o grupo de exemplo "Viagem para Floripa"
+# @name visitante
+POST {{RachaConta.Api_HostAddress}}/api/auth/visitante
+
+### O grupo de exemplo do visitante, com o saldo dele
+GET {{RachaConta.Api_HostAddress}}/api/grupos
+Authorization: Bearer {{visitante.response.body.$.token}}
+Accept: application/json
+
 ### Cria um grupo (quem cria já entra como membro)
 # @name criarGrupo
 POST {{RachaConta.Api_HostAddress}}/api/grupos

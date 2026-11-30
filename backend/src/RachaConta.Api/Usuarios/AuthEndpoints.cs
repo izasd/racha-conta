@@ -26,6 +26,9 @@ public static class AuthEndpoints
             .WithSummary("Confere e-mail e senha e devolve um token JWT")
             .ProducesProblem(StatusCodes.Status401Unauthorized);
 
+        auth.MapPost("/visitante", EntrarComoVisitante)
+            .WithSummary("Cria uma conta de visitante com o grupo de exemplo \"Viagem para Floripa\" e devolve um token JWT");
+
         auth.MapGet("/eu", ObterUsuarioAtual)
             .WithSummary("Devolve os dados de quem está logado")
             .RequireAuthorization()
@@ -116,6 +119,15 @@ public static class AuthEndpoints
 
         var token = tokens.Gerar(usuario);
         return TypedResults.Ok(new LoginResponse(token.Token, token.ExpiraEm, UsuarioResponse.De(usuario)));
+    }
+
+    private static async Task<Ok<LoginResponse>> EntrarComoVisitante(
+        AppDbContext db, IPasswordHasher<User> hasher, GeradorDeToken tokens, TimeProvider relogio, CancellationToken ct)
+    {
+        var visitante = await DadosDeExemplo.CriarVisitanteAsync(db, hasher, relogio.GetUtcNow().UtcDateTime, ct);
+
+        var token = tokens.Gerar(visitante);
+        return TypedResults.Ok(new LoginResponse(token.Token, token.ExpiraEm, UsuarioResponse.De(visitante)));
     }
 
     private static async Task<Results<Ok<UsuarioResponse>, UnauthorizedHttpResult>> ObterUsuarioAtual(

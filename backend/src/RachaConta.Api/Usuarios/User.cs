@@ -17,4 +17,10 @@ public class User
     public required string SenhaHash { get; set; }
 
     public DateTime CriadoEm { get; set; }
+
+    /// <summary>
+    /// Conta temporária de "entrar como visitante", ou um dos amigos fictícios do grupo de
+    /// exemplo dela (ver <see cref="DadosDeExemplo"/>).
+    /// </summary>
+    public bool EhVisitante { get; set; }
 }
