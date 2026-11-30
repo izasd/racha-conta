@@ -29,6 +29,18 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/grupo/grupo').then((m) => m.PaginaDoGrupo),
   },
   {
+    path: 'grupos/:id/despesas/nova',
+    title: 'Lançar despesa | RachaConta',
+    canActivate: [somenteAutenticado],
+    loadComponent: () => import('./paginas/despesa/despesa').then((m) => m.FormularioDeDespesa),
+  },
+  {
+    path: 'grupos/:id/despesas/:despesaId',
+    title: 'Editar despesa | RachaConta',
+    canActivate: [somenteAutenticado],
+    loadComponent: () => import('./paginas/despesa/despesa').then((m) => m.FormularioDeDespesa),
+  },
+  {
     path: 'convite/:codigo',
     title: 'Convite | RachaConta',
     canActivate: [somenteAutenticado],

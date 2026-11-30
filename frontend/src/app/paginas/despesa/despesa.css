@@ -1,0 +1,205 @@
+.formulario {
+  display: grid;
+  gap: 1.4rem;
+  max-width: 40rem;
+}
+
+.topo {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.voltar {
+  justify-self: start;
+  font-size: var(--t-1);
+}
+
+.linha-dupla {
+  display: grid;
+  gap: 1.4rem;
+}
+
+@media (min-width: 34rem) {
+  .linha-dupla {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.com-prefixo,
+.com-sufixo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.com-prefixo span,
+.com-sufixo span {
+  color: var(--texto-suave);
+}
+
+.pequeno input {
+  width: 7rem;
+  min-height: 2.25rem;
+  padding-block: 0.25rem;
+  text-align: right;
+}
+
+/* Porcentagem tem no máximo "33,33": o campo estreito deixa a linha caber no celular. */
+.com-sufixo.pequeno input {
+  width: 4.75rem;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+
+/* Forma de divisão: três opções lado a lado, como abas. */
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+
+.opcao {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  color: var(--azul);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.opcao + .opcao {
+  border-left: 1px solid var(--borda);
+}
+
+.opcao.escolhida {
+  background: var(--azul);
+  color: var(--papel);
+}
+
+.opcao:has(input:focus-visible) {
+  outline: 2px solid var(--azul);
+  outline-offset: -4px;
+}
+
+.opcao input {
+  position: absolute;
+  opacity: 0;
+}
+
+/*
+ * Participantes escritos sobre a pauta, com a soma no pé da coluna. A linha da pauta é a borda
+ * de cada item, para continuar no lugar quando um item quebra em duas linhas.
+ */
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--pauta);
+}
+
+.lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.75rem;
+  min-height: var(--linha);
+  padding-inline: 0.25rem;
+  border-bottom: 1px solid var(--pauta);
+}
+
+.quem {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 6rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fora .quem {
+  color: var(--texto-suave);
+  font-weight: 400;
+}
+
+.previa {
+  color: var(--texto-suave);
+  text-align: right;
+}
+
+.erro-pessoa {
+  flex-basis: 100%;
+  padding-bottom: 0.4rem;
+  text-align: right;
+}
+
+/* O traço duplo de quem soma uma coluna de valores no papel. */
+.soma {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  margin-top: 0.2rem;
+  padding: 0.6rem 0.25rem 0;
+  border-top: 3px double var(--texto);
+}
+
+.valor-soma {
+  margin-left: auto;
+  font-size: var(--t2);
+}
+
+.resumo {
+  flex-basis: 100%;
+  color: var(--texto-suave);
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Vermelho enquanto falta ou passa; verde quando a soma fecha. */
+.resumo.deve {
+  color: var(--vermelho);
+}
+
+.resumo.recebe {
+  color: var(--verde);
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.exclusao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.nao-encontrado {
+  display: grid;
+  gap: 1rem;
+  max-width: 46ch;
+}
