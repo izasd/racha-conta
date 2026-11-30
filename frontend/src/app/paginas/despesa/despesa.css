@@ -17,6 +17,7 @@
 .linha-dupla {
   display: grid;
   gap: 1.4rem;
+  align-items: start;
 }
 
 @media (min-width: 34rem) {
