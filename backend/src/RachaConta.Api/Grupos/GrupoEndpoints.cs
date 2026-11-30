@@ -21,6 +21,7 @@ public static class GrupoEndpoints
 
         grupos.MapPost("/entrar/{codigoConvite}", EntrarNoGrupo)
             .WithSummary("Entra no grupo do código de convite; para quem já é membro, só devolve o grupo")
+            .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         // Daqui para baixo, só membros do grupo (ver AcessoDeMembros).
@@ -86,22 +87,39 @@ public static class GrupoEndpoints
     private static async Task<Results<Ok<GrupoResponse>, ProblemHttpResult>> EntrarNoGrupo(
         string codigoConvite, ClaimsPrincipal principal, AppDbContext db, TimeProvider relogio, CancellationToken ct)
     {
-        var grupoId = await db.Groups
+        var grupo = await db.Groups
             .Where(g => g.CodigoConvite == codigoConvite)
-            .Select(g => (Guid?)g.Id)
+            .Select(g => new { g.Id, DeVisitante = db.Users.Any(u => u.Id == g.CriadoPorId && u.EhVisitante) })
             .FirstOrDefaultAsync(ct);
 
-        if (grupoId is not Guid id)
+        if (grupo is null)
         {
             return TypedResults.Problem(
                 detail: "Convite inválido. Confira o link ou peça um novo a alguém do grupo.",
                 statusCode: StatusCodes.Status404NotFound);
         }
 
+        var id = grupo.Id;
         var usuarioId = principal.ObterIdDoUsuario();
 
         if (!await db.GroupMembers.AnyAsync(m => m.GroupId == id && m.UserId == usuarioId, ct))
         {
+            // Contas de visitante são apagadas depois de 24 horas (ver LimpezaDeVisitantes): elas
+            // ficam só nos próprios grupos, que somem junto com elas.
+            if (await db.Users.AnyAsync(u => u.Id == usuarioId && u.EhVisitante, ct))
+            {
+                return TypedResults.Problem(
+                    detail: "Contas de visitante não entram em outros grupos. Crie uma conta para usar este convite.",
+                    statusCode: StatusCodes.Status403Forbidden);
+            }
+
+            if (grupo.DeVisitante)
+            {
+                return TypedResults.Problem(
+                    detail: "Este grupo é de uma conta de visitante, que é temporária, e não aceita novos membros.",
+                    statusCode: StatusCodes.Status403Forbidden);
+            }
+
             db.GroupMembers.Add(new GroupMember { GroupId = id, UserId = usuarioId, EntrouEm = relogio.GetUtcNow().UtcDateTime });
             try
             {

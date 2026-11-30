@@ -38,6 +38,9 @@ builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddAutenticacaoJwt(builder.Configuration);
 
+// Apaga as contas de visitante com mais de 24 horas.
+builder.Services.AddHostedService<LimpezaDeVisitantes>();
+
 var app = builder.Build();
 
 // Exceções não tratadas viram 500 e respostas de erro sem corpo (ex.: 401, rota

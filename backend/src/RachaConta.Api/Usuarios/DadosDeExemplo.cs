@@ -14,7 +14,7 @@ public record GrupoDeExemplo(Group Grupo, List<Expense> Despesas, List<Settlemen
 /// <summary>
 /// Cria contas de visitante, para quem quer conhecer o app sem se cadastrar. Cada visitante
 /// ganha o grupo "Viagem para Floripa" com três amigos fictícios, despesas nas três formas de
-/// divisão e um pagamento já feito.
+/// divisão e um pagamento já feito. As contas são apagadas pela <see cref="LimpezaDeVisitantes"/>.
 /// </summary>
 public static class DadosDeExemplo
 {
