@@ -5,4 +5,7 @@ public enum TipoDivisao
 {
     /// <summary>Partes iguais (ver <see cref="Divisao.DividirIgual"/>).</summary>
     Igual,
+
+    /// <summary>Cada um informa quanto deve, em centavos (ver <see cref="Divisao.TentarDividirPorValor"/>).</summary>
+    PorValor,
 }
