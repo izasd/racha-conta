@@ -73,6 +73,9 @@ namespace RachaConta.Api.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
+                    b.Property<int?>("PontosBase")
+                        .HasColumnType("integer");
+
                     b.Property<long>("ValorCentavos")
                         .HasColumnType("bigint");
 
@@ -82,6 +85,8 @@ namespace RachaConta.Api.Migrations
 
                     b.ToTable("ExpenseShares", t =>
                         {
+                            t.HasCheckConstraint("CK_ExpenseShares_PontosBase", "\"PontosBase\" IS NULL OR \"PontosBase\" BETWEEN 1 AND 10000");
+
                             t.HasCheckConstraint("CK_ExpenseShares_ValorCentavos", "\"ValorCentavos\" >= 0");
                         });
                 });

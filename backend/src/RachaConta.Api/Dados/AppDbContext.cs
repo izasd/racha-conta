@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using RachaConta.Api.Despesas;
 using RachaConta.Api.Grupos;
 using RachaConta.Api.Usuarios;
+using RachaConta.Domain;
 
 namespace RachaConta.Api.Dados;
 
@@ -82,8 +83,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
         modelBuilder.Entity<ExpenseShare>(parte =>
         {
-            // Zero é possível: 2 centavos divididos entre 3 pessoas dão 1 + 1 + 0.
-            parte.ToTable(t => t.HasCheckConstraint("CK_ExpenseShares_ValorCentavos", "\"ValorCentavos\" >= 0"));
+            parte.ToTable(t =>
+            {
+                // Zero é possível: 2 centavos divididos entre 3 pessoas dão 1 + 1 + 0.
+                t.HasCheckConstraint("CK_ExpenseShares_ValorCentavos", "\"ValorCentavos\" >= 0");
+                t.HasCheckConstraint(
+                    "CK_ExpenseShares_PontosBase",
+                    $"\"PontosBase\" IS NULL OR \"PontosBase\" BETWEEN 1 AND {Divisao.CemPorCento}");
+            });
 
             parte.HasKey(p => new { p.ExpenseId, p.UserId });
 

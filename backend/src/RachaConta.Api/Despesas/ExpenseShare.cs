@@ -12,4 +12,11 @@ public class ExpenseShare
     public Guid UserId { get; set; }
 
     public long ValorCentavos { get; set; }
+
+    /// <summary>
+    /// Só nas despesas divididas por porcentagem: a porcentagem informada, em pontos-base
+    /// (1 = 0,01%; 10000 = 100%). Não entra no cálculo de saldos; serve para mostrar e editar
+    /// a despesa com as porcentagens que a pessoa digitou.
+    /// </summary>
+    public int? PontosBase { get; set; }
 }
