@@ -122,7 +122,8 @@ Authorization: Bearer {{loginBruno.response.body.$.token}}
 POST {{RachaConta.Api_HostAddress}}/api/grupos/entrar/naoexiste123
 Authorization: Bearer {{loginBruno.response.body.$.token}}
 
-### Lança uma despesa: R$ 100,01 pagos pela Ana, divididos entre Ana e Bruno (5001 + 5000)
+### Lança uma despesa: R$ 100,01 pagos pela Ana, em partes iguais entre Ana e Bruno (5001 + 5000)
+# Sem "tipoDivisao", a divisão é igual.
 # @name lancarDespesa
 POST {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/despesas
 Authorization: Bearer {{login.response.body.$.token}}
@@ -133,7 +134,61 @@ Content-Type: application/json
   "valorCentavos": 10001,
   "pagoPorId": "{{login.response.body.$.usuario.id}}",
   "data": "2026-11-27",
-  "participantes": ["{{login.response.body.$.usuario.id}}", "{{loginBruno.response.body.$.usuario.id}}"]
+  "participantes": [
+    { "usuarioId": "{{login.response.body.$.usuario.id}}" },
+    { "usuarioId": "{{loginBruno.response.body.$.usuario.id}}" }
+  ]
+}
+
+### Por valor: cada um informa a sua parte em centavos (precisam somar o total)
+POST {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/despesas
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "descricao": "Aluguel",
+  "valorCentavos": 300000,
+  "pagoPorId": "{{login.response.body.$.usuario.id}}",
+  "data": "2026-11-30",
+  "tipoDivisao": "porValor",
+  "participantes": [
+    { "usuarioId": "{{login.response.body.$.usuario.id}}", "valorCentavos": 180000 },
+    { "usuarioId": "{{loginBruno.response.body.$.usuario.id}}", "valorCentavos": 120000 }
+  ]
+}
+
+### Por porcentagem: até duas casas decimais, somando 100 (os centavos que sobram vão para quem perdeu mais no arredondamento)
+POST {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/despesas
+Authorization: Bearer {{loginBruno.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "descricao": "Internet",
+  "valorCentavos": 9999,
+  "pagoPorId": "{{loginBruno.response.body.$.usuario.id}}",
+  "data": "2026-11-30",
+  "tipoDivisao": "porPorcentagem",
+  "participantes": [
+    { "usuarioId": "{{login.response.body.$.usuario.id}}", "porcentagem": 66.67 },
+    { "usuarioId": "{{loginBruno.response.body.$.usuario.id}}", "porcentagem": 33.33 }
+  ]
+}
+
+### Por valor que não fecha -> 400 dizendo quanto falta
+POST {{RachaConta.Api_HostAddress}}/api/grupos/{{criarGrupo.response.body.$.id}}/despesas
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "descricao": "Mercado",
+  "valorCentavos": 10000,
+  "pagoPorId": "{{login.response.body.$.usuario.id}}",
+  "data": "2026-11-30",
+  "tipoDivisao": "porValor",
+  "participantes": [
+    { "usuarioId": "{{login.response.body.$.usuario.id}}", "valorCentavos": 6000 },
+    { "usuarioId": "{{loginBruno.response.body.$.usuario.id}}", "valorCentavos": 3000 }
+  ]
 }
 
 ### Campos vazios -> 400 com o erro de cada campo
@@ -168,7 +223,9 @@ Content-Type: application/json
   "valorCentavos": 9000,
   "pagoPorId": "{{loginBruno.response.body.$.usuario.id}}",
   "data": "2026-11-27",
-  "participantes": ["{{loginBruno.response.body.$.usuario.id}}"]
+  "participantes": [
+    { "usuarioId": "{{loginBruno.response.body.$.usuario.id}}" }
+  ]
 }
 
 ### Remove a despesa e as partes dela -> 204

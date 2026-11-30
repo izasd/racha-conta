@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using RachaConta.Api.Dados;
 using RachaConta.Api.Grupos;
-using RachaConta.Domain;
 
 namespace RachaConta.Api.Despesas;
 
@@ -14,7 +13,7 @@ public static class DespesaEndpoints
         var despesas = app.MapRotasDoGrupo().MapGroup("/despesas").WithTags("Despesas");
 
         despesas.MapPost("/", LancarDespesa)
-            .WithSummary("Lança uma despesa dividida em partes iguais entre os participantes escolhidos")
+            .WithSummary("Lança uma despesa e a divide entre os participantes: em partes iguais, por valor ou por porcentagem")
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         despesas.MapGet("/", ListarDespesas)
@@ -132,8 +131,8 @@ public static class DespesaEndpoints
         (await db.GroupMembers.Where(m => m.GroupId == grupoId).Select(m => m.UserId).ToListAsync(ct)).ToHashSet();
 
     /// <summary>
-    /// Copia os dados validados para a despesa e recalcula a parte de cada participante: atualiza
-    /// quem continua, remove quem saiu e inclui quem entrou.
+    /// Copia os dados validados para a despesa e grava a parte de cada participante: atualiza quem
+    /// continua, remove quem saiu e inclui quem entrou.
     /// </summary>
     private static void Aplicar(DespesaValida dados, Expense despesa)
     {
@@ -141,22 +140,25 @@ public static class DespesaEndpoints
         despesa.ValorCentavos = dados.ValorCentavos;
         despesa.PagoPorId = dados.PagoPorId;
         despesa.Data = dados.Data;
-        despesa.TipoDivisao = TipoDivisao.Igual;
+        despesa.TipoDivisao = dados.TipoDivisao;
 
-        var partes = Divisao.DividirIgual(dados.ValorCentavos, dados.Participantes);
+        despesa.Partes.RemoveAll(p => !dados.Partes.ContainsKey(p.UserId));
 
-        despesa.Partes.RemoveAll(p => !partes.ContainsKey(p.UserId));
-
-        foreach (var (usuarioId, valor) in partes)
+        foreach (var (usuarioId, valor) in dados.Partes)
         {
+            // Só a divisão por porcentagem guarda a porcentagem; nas outras ela fica vazia, inclusive
+            // quando uma despesa que era por porcentagem é editada para outra forma.
+            int? pontosBase = dados.PontosBase is null ? null : dados.PontosBase[usuarioId];
+
             var parte = despesa.Partes.Find(p => p.UserId == usuarioId);
             if (parte is null)
             {
-                despesa.Partes.Add(new ExpenseShare { UserId = usuarioId, ValorCentavos = valor });
+                despesa.Partes.Add(new ExpenseShare { UserId = usuarioId, ValorCentavos = valor, PontosBase = pontosBase });
             }
             else
             {
                 parte.ValorCentavos = valor;
+                parte.PontosBase = pontosBase;
             }
         }
     }
