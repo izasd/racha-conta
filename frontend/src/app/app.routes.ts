@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { somenteAnonimo } from './nucleo/guardas';
+import { somenteAnonimo, somenteAutenticado } from './nucleo/guardas';
 
 // Cada página é carregada só quando é aberta, para o primeiro carregamento ficar leve.
 export const routes: Routes = [
@@ -15,5 +15,12 @@ export const routes: Routes = [
     canActivate: [somenteAnonimo],
     loadComponent: () => import('./paginas/cadastro/cadastro').then((m) => m.Cadastro),
   },
-  { path: '**', redirectTo: 'entrar' },
+  {
+    path: 'grupos',
+    title: 'Seus grupos | RachaConta',
+    canActivate: [somenteAutenticado],
+    loadComponent: () => import('./paginas/grupos/grupos').then((m) => m.Grupos),
+  },
+  { path: '', pathMatch: 'full', redirectTo: 'grupos' },
+  { path: '**', redirectTo: 'grupos' },
 ];

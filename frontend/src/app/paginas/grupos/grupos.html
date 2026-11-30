@@ -1,0 +1,101 @@
+<div class="pagina-grupos">
+  <section class="principal" aria-labelledby="titulo-grupos">
+    <h1 id="titulo-grupos">Seus grupos</h1>
+
+    @if (grupos.hasValue() && grupos.value().length > 0) {
+      <p class="total tinta" aria-live="polite">
+        @if (totais().deve === 0 && totais().recebe === 0) {
+          Você está quite em todos os grupos.
+        } @else if (totais().recebe === 0) {
+          No total, você deve <span class="deve">{{ reais(totais().deve) }}</span> e ninguém te deve nada.
+        } @else if (totais().deve === 0) {
+          No total, te devem <span class="recebe">{{ reais(totais().recebe) }}</span> e você não deve nada.
+        } @else {
+          No total, você deve <span class="deve">{{ reais(totais().deve) }}</span>
+          e te devem <span class="recebe">{{ reais(totais().recebe) }}</span>.
+        }
+      </p>
+    }
+
+    @if (grupos.error()) {
+      <div class="aviso-erro" role="alert">
+        <p>Não foi possível carregar seus grupos.</p>
+        <button type="button" class="botao-link" (click)="grupos.reload()">Tentar de novo</button>
+      </div>
+    } @else if (grupos.isLoading() && grupos.value().length === 0) {
+      <p class="suave">Carregando seus grupos...</p>
+    } @else if (grupos.value().length === 0) {
+      <div class="vazio">
+        <p class="tinta">Você ainda não está em nenhum grupo.</p>
+        <p class="suave">
+          Crie um grupo para a viagem, a casa ou o aniversário e mande o link de convite para a turma.
+          Ou cole aqui um convite que você recebeu.
+        </p>
+      </div>
+    } @else {
+      <ul class="lista" [class.recarregando]="grupos.isLoading()">
+        @for (grupo of grupos.value(); track grupo.id) {
+          <li>
+            <a class="grupo" [routerLink]="['/grupos', grupo.id]">
+              <span class="nome">{{ grupo.nome }}</span>
+              <span class="pessoas">
+                {{ grupo.quantidadeDeMembros }} {{ grupo.quantidadeDeMembros === 1 ? 'pessoa' : 'pessoas' }}
+              </span>
+              <span class="saldo">
+                @switch (situacao(grupo.saldoCentavos)) {
+                  @case ('deve') {
+                    <span class="rotulo">você deve</span>&ngsp;
+                    <span class="tinta deve">{{ reais(-grupo.saldoCentavos) }}</span>
+                  }
+                  @case ('recebe') {
+                    <span class="rotulo">te devem</span>&ngsp;
+                    <span class="tinta recebe">{{ reais(grupo.saldoCentavos) }}</span>
+                  }
+                  @default {
+                    <span class="rotulo">você está quite</span>
+                  }
+                }
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <div class="acoes">
+    <section aria-labelledby="titulo-novo-grupo">
+      <h2 id="titulo-novo-grupo">Criar um grupo</h2>
+      <form [formGroup]="novoGrupo" (ngSubmit)="criarGrupo()" novalidate>
+        <div class="campo">
+          <label for="nome-grupo">Nome do grupo</label>
+          <input id="nome-grupo" type="text" formControlName="nome" placeholder="Ex.: Casa da praia" maxlength="100"
+            [attr.aria-invalid]="nomeInvalido() || erroAoCriar() !== null" aria-describedby="erro-nome-grupo">
+          @if (nomeInvalido()) {
+            <span id="erro-nome-grupo" class="erro-campo">Dê um nome ao grupo.</span>
+          } @else if (erroAoCriar(); as mensagem) {
+            <span id="erro-nome-grupo" class="erro-campo" role="alert">{{ mensagem }}</span>
+          }
+        </div>
+        <button class="botao" type="submit" [disabled]="criando()">Criar grupo</button>
+      </form>
+    </section>
+
+    @if (!ehVisitante) {
+      <section aria-labelledby="titulo-convite">
+        <h2 id="titulo-convite">Recebeu um convite?</h2>
+        <form [formGroup]="convite" (ngSubmit)="abrirConvite()" novalidate>
+          <div class="campo">
+            <label for="link-convite">Link ou código do convite</label>
+            <input id="link-convite" type="text" formControlName="link" autocomplete="off"
+              [attr.aria-invalid]="erroDoConvite() !== null" aria-describedby="erro-convite">
+            @if (erroDoConvite(); as mensagem) {
+              <span id="erro-convite" class="erro-campo" role="alert">{{ mensagem }}</span>
+            }
+          </div>
+          <button class="botao botao-secundario" type="submit">Entrar no grupo</button>
+        </form>
+      </section>
+    }
+  </div>
+</div>
