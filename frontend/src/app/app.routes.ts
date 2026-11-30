@@ -28,6 +28,12 @@ export const routes: Routes = [
     canActivate: [somenteAutenticado],
     loadComponent: () => import('./paginas/grupo/grupo').then((m) => m.PaginaDoGrupo),
   },
+  {
+    path: 'convite/:codigo',
+    title: 'Convite | RachaConta',
+    canActivate: [somenteAutenticado],
+    loadComponent: () => import('./paginas/convite/convite').then((m) => m.Convite),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'grupos' },
   { path: '**', redirectTo: 'grupos' },
 ];
