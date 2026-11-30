@@ -25,6 +25,7 @@
               }
             ],
             "styles": [
+              "node_modules/@fontsource-variable/recursive/casl.css",
               "src/styles.css"
             ]
           },

@@ -1,1 +1,281 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * RachaConta: a conta feita no caderno, com a caneta de quatro cores.
+ * Azul é a tinta das ações, vermelho marca quem deve e verde quem tem a receber.
+ * A pauta (linhas azul-claras) e a margem (linha vermelha) aparecem só onde organizam
+ * informação: nos saldos e no histórico.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --papel: #fbfcfe;
+  --superficie: #ffffff;
+  --pauta: #dae4f1;
+  --margem: #e9a0a8;
+  --azul: #1f3fb4;
+  --azul-escuro: #172f88;
+  --vermelho: #bf2a33;
+  --verde: #0f7a4b;
+  --texto: #252a34;
+  --texto-suave: #5b6373;
+  --borda: #8792a6;
+  --realce: #e8edfb;
+
+  --fonte: 'Recursive Variable', system-ui, sans-serif;
+
+  /* Escala de 1,25 (terça maior) a partir de 16px. */
+  --t-1: 0.8rem;
+  --t0: 1rem;
+  --t1: 1.25rem;
+  --t2: 1.563rem;
+  --t3: 1.953rem;
+  --t4: 2.441rem;
+  --t5: 3.052rem;
+
+  /* Altura de uma linha da pauta: as linhas dos saldos ficam "escritas" sobre ela. */
+  --linha: 3rem;
+  --raio: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papel: #11141b;
+    --superficie: #171b24;
+    --pauta: #262d3b;
+    --margem: #7a3540;
+    --azul: #9db0ff;
+    --azul-escuro: #c3cfff;
+    --vermelho: #ff8f95;
+    --verde: #5fd39b;
+    --texto: #e3e6ee;
+    --texto-suave: #a0a8b8;
+    --borda: #6b7486;
+    --realce: #1f2740;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--papel);
+  color: var(--texto);
+  font-family: var(--fonte);
+  font-size: var(--t0);
+  line-height: 1.5;
+  font-variation-settings: 'CASL' 0;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.15;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--t3);
+}
+
+h2 {
+  font-size: var(--t1);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--azul);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--azul-escuro);
+}
+
+:focus-visible {
+  outline: 2px solid var(--azul);
+  outline-offset: 2px;
+}
+
+/* A letra de caneta: só para valores e títulos que merecem destaque. */
+.tinta {
+  font-variation-settings: 'CASL' 1;
+  font-weight: 700;
+}
+
+.deve {
+  color: var(--vermelho);
+}
+
+.recebe {
+  color: var(--verde);
+}
+
+.quite {
+  color: var(--texto-suave);
+}
+
+.suave {
+  color: var(--texto-suave);
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Fundo pautado: cada linha tem a altura de --linha, com o traço no pé. */
+.pautado {
+  background-image: linear-gradient(to bottom, transparent calc(var(--linha) - 1px), var(--pauta) calc(var(--linha) - 1px));
+  background-size: 100% var(--linha);
+}
+
+/* Botões */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 1.5px solid var(--azul);
+  border-radius: var(--raio);
+  background: var(--azul);
+  color: var(--papel);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.botao:hover {
+  background: var(--azul-escuro);
+  border-color: var(--azul-escuro);
+  color: var(--papel);
+}
+
+.botao:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.botao-secundario {
+  background: transparent;
+  color: var(--azul);
+}
+
+.botao-secundario:hover {
+  background: var(--realce);
+  color: var(--azul-escuro);
+}
+
+.botao-perigo {
+  border-color: var(--vermelho);
+  background: transparent;
+  color: var(--vermelho);
+}
+
+.botao-perigo:hover {
+  border-color: var(--vermelho);
+  background: var(--vermelho);
+  color: var(--papel);
+}
+
+.botao-pequeno {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.8rem;
+  font-size: var(--t-1);
+}
+
+.botao-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--azul);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* Formulários */
+
+.campo {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.campo label,
+.rotulo {
+  font-weight: 600;
+}
+
+.campo .ajuda {
+  color: var(--texto-suave);
+  font-size: var(--t-1);
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  width: 1.15rem;
+  min-height: 0;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--azul);
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--vermelho);
+}
+
+.erro-campo {
+  color: var(--vermelho);
+  font-size: var(--t-1);
+  font-weight: 600;
+}
+
+.aviso-erro {
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--vermelho);
+  background: color-mix(in srgb, var(--vermelho) 8%, var(--papel));
+  color: var(--texto);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
