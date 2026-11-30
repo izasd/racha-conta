@@ -119,6 +119,14 @@ describe('PaginaDoGrupo', () => {
     expect(texto(pagina.querySelector('.pessoas'))).toBe('Você, Bruno e Carla');
   });
 
+  it('num grupo só com quem criou, chama para convidar a turma e não oferece pagamento', async () => {
+    await responder({ ...grupo, membros: [{ ...grupo.membros[0], saldoCentavos: 0 }] });
+
+    expect(texto(pagina.querySelector('.sozinho'))).toContain('Por enquanto só você está no grupo.');
+    const acoes = [...pagina.querySelectorAll('.acoes a')].map(texto);
+    expect(acoes).toEqual(['Lançar despesa']);
+  });
+
   it('diz quando a pessoa está quite', async () => {
     await responder({ ...grupo, membros: grupo.membros.map((m) => ({ ...m, saldoCentavos: 0 })) });
 

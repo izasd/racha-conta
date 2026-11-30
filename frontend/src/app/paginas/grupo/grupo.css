@@ -21,6 +21,11 @@ h1 {
   color: var(--texto-suave);
 }
 
+.sozinho {
+  max-width: 46ch;
+  margin-top: 0.6rem;
+}
+
 .convite {
   display: flex;
   flex-wrap: wrap;

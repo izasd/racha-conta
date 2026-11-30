@@ -16,6 +16,9 @@
       <h1>{{ grupoAtual.nome }}</h1>
       <p class="pessoas">{{ pessoas() }}</p>
 
+      @if (grupoAtual.membros.length === 1 && !copiado()) {
+        <p class="sozinho">Por enquanto só você está no grupo. Copie o link de convite e mande para a turma.</p>
+      }
       <div class="convite">
         <button type="button" class="botao botao-secundario botao-pequeno" (click)="copiarConvite(grupoAtual.codigoConvite)">
           Copiar link de convite
@@ -50,7 +53,10 @@
       </p>
       <div class="acoes">
         <a class="botao" [routerLink]="['/grupos', grupoAtual.id, 'despesas', 'nova']">Lançar despesa</a>
-        <a class="botao botao-secundario" [routerLink]="['/grupos', grupoAtual.id, 'pagamentos', 'novo']">Registrar pagamento</a>
+        <!-- Com uma pessoa só, não há para quem pagar. -->
+        @if (grupoAtual.membros.length > 1) {
+          <a class="botao botao-secundario" [routerLink]="['/grupos', grupoAtual.id, 'pagamentos', 'novo']">Registrar pagamento</a>
+        }
       </div>
     </section>
 
