@@ -6,6 +6,7 @@ using RachaConta.Api.Atividades;
 using RachaConta.Api.Dados;
 using RachaConta.Api.Despesas;
 using RachaConta.Api.Grupos;
+using RachaConta.Api.Limites;
 using RachaConta.Api.Pagamentos;
 using RachaConta.Api.Saldos;
 using RachaConta.Api.Usuarios;
@@ -42,6 +43,9 @@ builder.Services.AddAutenticacaoJwt(builder.Configuration);
 // Apaga as contas de visitante com mais de 24 horas.
 builder.Services.AddHostedService<LimpezaDeVisitantes>();
 
+// Limites de requisições por janela de tempo (ver Limites/LimitesDeRequisicao.cs).
+builder.Services.AddLimitesDeRequisicao();
+
 // Verificação de saúde para a hospedagem: a API está de pé e consegue falar com o banco.
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 
@@ -64,6 +68,7 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapAuthEndpoints();
 app.MapGrupoEndpoints();

@@ -27,9 +27,21 @@ internal static class ClienteDaApi
 
     public static readonly DateOnly Hoje = new(2026, 11, 30);
 
+    private static int _ultimoIp;
+
     public static string EmailUnico() => $"{Guid.NewGuid():N}@teste.com";
 
-    public static HttpClient CriarCliente(this WebApplicationFactory<Program> api) => api.CreateClient();
+    /// <summary>
+    /// Cliente HTTP com um endereço IP só dele, para que os limites por IP de um teste
+    /// não interfiram nos outros.
+    /// </summary>
+    public static HttpClient CriarCliente(this WebApplicationFactory<Program> api)
+    {
+        var n = Interlocked.Increment(ref _ultimoIp);
+        var cliente = api.CreateClient();
+        cliente.DefaultRequestHeaders.Add(IpDoClienteDeTeste.Cabecalho, $"10.{(n >> 16) & 255}.{(n >> 8) & 255}.{n & 255}");
+        return cliente;
+    }
 
     /// <summary>Cria uma conta com e-mail novo e devolve a pessoa com o cliente já autenticado.</summary>
     public static async Task<Pessoa> CriarPessoaAsync(this WebApplicationFactory<Program> api, string nome = "Pessoa de Teste")

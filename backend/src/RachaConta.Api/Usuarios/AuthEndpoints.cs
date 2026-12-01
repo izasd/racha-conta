@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RachaConta.Api.Dados;
+using RachaConta.Api.Limites;
 
 namespace RachaConta.Api.Usuarios;
 
@@ -20,14 +21,20 @@ public static class AuthEndpoints
 
         auth.MapPost("/registrar", Registrar)
             .WithSummary("Cria uma conta")
-            .ProducesProblem(StatusCodes.Status409Conflict);
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .RequireRateLimiting(LimitesDeRequisicao.Autenticacao);
 
         auth.MapPost("/login", Login)
             .WithSummary("Confere e-mail e senha e devolve um token JWT")
-            .ProducesProblem(StatusCodes.Status401Unauthorized);
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .RequireRateLimiting(LimitesDeRequisicao.Autenticacao);
 
         auth.MapPost("/visitante", EntrarComoVisitante)
-            .WithSummary("Cria uma conta de visitante com o grupo de exemplo \"Viagem para Floripa\" e devolve um token JWT");
+            .WithSummary("Cria uma conta de visitante com o grupo de exemplo \"Viagem para Floripa\" e devolve um token JWT")
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .RequireRateLimiting(LimitesDeRequisicao.Visitante);
 
         auth.MapGet("/eu", ObterUsuarioAtual)
             .WithSummary("Devolve os dados de quem está logado")

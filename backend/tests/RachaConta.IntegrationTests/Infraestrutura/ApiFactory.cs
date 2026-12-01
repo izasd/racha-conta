@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using RachaConta.Api.Dados;
 using Testcontainers.PostgreSql;
@@ -40,6 +42,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment(Environments.Production);
         builder.UseSetting("ConnectionStrings:RachaConta", ConnectionString);
         builder.UseSetting("Jwt:Chave", "chave-dos-testes-de-integracao-com-mais-de-32-caracteres");
+        builder.ConfigureTestServices(services => services.AddSingleton<IStartupFilter, IpDoClienteDeTeste>());
     }
 
     /// <summary>Acesso direto ao banco, para preparar cenários e conferir o que a API gravou.</summary>
