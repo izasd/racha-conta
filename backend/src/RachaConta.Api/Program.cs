@@ -72,6 +72,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// Arquivos do site Angular, quando ele é publicado junto com a API (ver Hospedagem/SiteAngular.cs).
+app.UseSiteAngular();
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
@@ -85,5 +88,7 @@ app.MapAtividadeEndpoints();
 
 // Responde 200 ("Healthy") ou 503 ("Unhealthy"), sem exigir login.
 app.MapHealthChecks("/api/saude");
+
+app.MapSiteAngular();
 
 await app.RunAsync();
