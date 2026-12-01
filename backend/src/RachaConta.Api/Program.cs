@@ -41,6 +41,9 @@ builder.Services.AddAutenticacaoJwt(builder.Configuration);
 // Apaga as contas de visitante com mais de 24 horas.
 builder.Services.AddHostedService<LimpezaDeVisitantes>();
 
+// Verificação de saúde para a hospedagem: a API está de pé e consegue falar com o banco.
+builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
+
 var app = builder.Build();
 
 // Exceções não tratadas viram 500 e respostas de erro sem corpo (ex.: 401, rota
@@ -64,5 +67,8 @@ app.MapDespesaEndpoints();
 app.MapSaldoEndpoints();
 app.MapPagamentoEndpoints();
 app.MapAtividadeEndpoints();
+
+// Responde 200 ("Healthy") ou 503 ("Unhealthy"), sem exigir login.
+app.MapHealthChecks("/api/saude");
 
 await app.RunAsync();
