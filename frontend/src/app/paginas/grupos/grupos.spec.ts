@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import type { MockInstance } from 'vitest';
 import { GrupoResumo } from '../../nucleo/api';
@@ -11,11 +11,22 @@ const viagem: GrupoResumo = { id: 'g-viagem', nome: 'Viagem para Floripa', quant
 const casa: GrupoResumo = { id: 'g-casa', nome: 'Casa', quantidadeDeMembros: 2, saldoCentavos: 12000 };
 const futebol: GrupoResumo = { id: 'g-futebol', nome: 'Futebol', quantidadeDeMembros: 1, saldoCentavos: 0 };
 
-/** Texto sem as quebras de linha e com espaço comum no lugar do que não quebra a linha. */
-const texto = (elemento: Element | null) => elemento?.textContent?.replace(/\s+/g, ' ').trim();
+/**
+ * O texto como um leitor de tela lê: sem o que está escondido (aria-hidden, como as iniciais
+ * dos avatares) e com os espaços juntados (o \s também pega o espaço que não quebra a linha).
+ */
+function texto(elemento: Element | null | undefined): string | undefined {
+  if (!elemento) {
+    return undefined;
+  }
+  const copia = elemento.cloneNode(true) as Element;
+  copia.querySelectorAll('[aria-hidden="true"]').forEach((escondido) => escondido.remove());
+  return copia.textContent?.replace(/\s+/g, ' ').trim();
+}
 
 describe('Grupos', () => {
   let http: HttpTestingController;
+  let fixture: ComponentFixture<Grupos>;
   let pagina: HTMLElement;
   let navegar: MockInstance<Router['navigate']>;
 
@@ -32,7 +43,7 @@ describe('Grupos', () => {
 
     http = TestBed.inject(HttpTestingController);
     navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    const fixture = TestBed.createComponent(Grupos);
+    fixture = TestBed.createComponent(Grupos);
     pagina = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
 
@@ -40,50 +51,64 @@ describe('Grupos', () => {
     await fixture.whenStable();
   }
 
-  function preencher(seletor: string, valor: string): void {
+  function botao(textoDoBotao: string): HTMLButtonElement | undefined {
+    return [...pagina.querySelectorAll<HTMLButtonElement>('button')].find((b) => texto(b) === textoDoBotao);
+  }
+
+  async function abrirPainel(textoDoBotao: string): Promise<void> {
+    botao(textoDoBotao)!.click();
+    await fixture.whenStable();
+  }
+
+  async function preencher(seletor: string, valor: string): Promise<void> {
     const campo = pagina.querySelector<HTMLInputElement>(seletor)!;
     campo.value = valor;
     campo.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
   }
+
+  const enviar = () => pagina.querySelector('form.painel')!.dispatchEvent(new Event('submit'));
 
   afterEach(() => http.verify());
 
   it('mostra quanto a pessoa deve e tem a receber no total, sem compensar um com o outro', async () => {
     await abrir([viagem, casa, futebol]);
 
-    expect(texto(pagina.querySelector('.total'))).toBe('No total, você deve R$ 291,52 e te devem R$ 120,00.');
+    expect([...pagina.querySelectorAll('.total')].map(texto)).toEqual(['Você deve R$ 291,52', 'Te devem R$ 120,00']);
   });
 
   it('mostra o saldo da pessoa em cada grupo', async () => {
     await abrir([viagem, casa, futebol]);
 
-    const linhas = [...pagina.querySelectorAll('.grupo')].map(texto);
-    expect(linhas).toEqual([
+    expect([...pagina.querySelectorAll('.grupo')].map(texto)).toEqual([
       'Viagem para Floripa 4 pessoas você deve R$ 291,52',
       'Casa 2 pessoas te devem R$ 120,00',
-      'Futebol 1 pessoa você está quite',
+      'Futebol 1 pessoa quite',
     ]);
     expect(pagina.querySelector('.grupo')?.getAttribute('href')).toBe('/grupos/g-viagem');
   });
 
-  it('diz quando a pessoa está quite em tudo', async () => {
+  it('mostra os totais zerados, sem cor, quando a pessoa está quite em tudo', async () => {
     await abrir([futebol]);
 
-    expect(texto(pagina.querySelector('.total'))).toBe('Você está quite em todos os grupos.');
+    expect([...pagina.querySelectorAll('.total')].map(texto)).toEqual(['Você deve R$ 0,00', 'Te devem R$ 0,00']);
+    expect(pagina.querySelectorAll('.total .valor.quite')).toHaveLength(2);
   });
 
   it('convida a criar um grupo quando não há nenhum', async () => {
     await abrir([]);
 
-    expect(pagina.querySelector('.total')).toBeNull();
+    expect(pagina.querySelector('.totais')).toBeNull();
     expect(texto(pagina.querySelector('.vazio'))).toContain('Você ainda não está em nenhum grupo.');
   });
 
-  it('cria um grupo e abre a página dele', async () => {
+  it('cria um grupo pelo painel "Novo grupo" e abre a página dele', async () => {
     await abrir([]);
+    expect(pagina.querySelector('#nome-grupo')).toBeNull();
 
-    preencher('#nome-grupo', 'Casa da praia');
-    pagina.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await abrirPainel('Novo grupo');
+    await preencher('#nome-grupo', 'Casa da praia');
+    enviar();
 
     const criar = await vi.waitFor(() => http.expectOne({ method: 'POST', url: '/api/grupos' }));
     expect(criar.request.body).toEqual({ nome: 'Casa da praia' });
@@ -94,35 +119,50 @@ describe('Grupos', () => {
 
   it('não cria um grupo sem nome', async () => {
     await abrir([]);
+    await abrirPainel('Novo grupo');
 
-    preencher('#nome-grupo', '   ');
-    pagina.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await preencher('#nome-grupo', '   ');
+    enviar();
 
     await vi.waitFor(() => expect(texto(pagina.querySelector('#erro-nome-grupo'))).toBe('Dê um nome ao grupo.'));
   });
 
   it('abre o convite colado, seja o link inteiro ou só o código', async () => {
     await abrir([]);
+    await abrirPainel('Entrar com convite');
 
-    preencher('#link-convite', 'https://rachaconta.app/convite/T7HtbKtcwAKp');
-    pagina.querySelectorAll('form')[1].dispatchEvent(new Event('submit'));
+    await preencher('#link-convite', 'https://rachaconta.app/convite/T7HtbKtcwAKp');
+    enviar();
 
     await vi.waitFor(() => expect(navegar).toHaveBeenCalledWith(['/convite', 'T7HtbKtcwAKp']));
   });
 
   it('explica o que colar quando o convite não parece um convite', async () => {
     await abrir([]);
+    await abrirPainel('Entrar com convite');
 
-    preencher('#link-convite', 'https://rachaconta.app/grupos');
-    pagina.querySelectorAll('form')[1].dispatchEvent(new Event('submit'));
+    await preencher('#link-convite', 'https://rachaconta.app/grupos');
+    enviar();
 
     await vi.waitFor(() => expect(texto(pagina.querySelector('#erro-convite'))).toContain('Cole o link do convite'));
     expect(navegar).not.toHaveBeenCalled();
   });
 
+  it('abre um painel por vez e fecha ao clicar de novo', async () => {
+    await abrir([]);
+
+    await abrirPainel('Novo grupo');
+    await abrirPainel('Entrar com convite');
+    expect(pagina.querySelector('#nome-grupo')).toBeNull();
+    expect(pagina.querySelector('#link-convite')).not.toBeNull();
+
+    await abrirPainel('Entrar com convite');
+    expect(pagina.querySelector('.painel')).toBeNull();
+  });
+
   it('não oferece convite ao visitante, que não pode entrar em outros grupos', async () => {
     await abrir([viagem], true);
 
-    expect(pagina.querySelector('#link-convite')).toBeNull();
+    expect(botao('Entrar com convite')).toBeUndefined();
   });
 });
