@@ -4,6 +4,7 @@
     <Project Path="src/RachaConta.Domain/RachaConta.Domain.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/RachaConta.IntegrationTests/RachaConta.IntegrationTests.csproj" />
     <Project Path="tests/RachaConta.Tests/RachaConta.Tests.csproj" />
   </Folder>
 </Solution>
