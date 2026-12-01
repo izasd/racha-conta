@@ -1,8 +1,12 @@
-# Banco de dados para desenvolvimento (a API e o frontend entram aqui na Etapa 8).
+# Aplicação completa: a API (que também serve o site Angular) e o PostgreSQL.
 #
-#   docker compose up -d     # sobe o PostgreSQL em segundo plano
-#   docker compose down      # para tudo (os dados ficam no volume)
-#   docker compose down -v   # para tudo e APAGA os dados
+#   docker compose up --build    # constrói a imagem e sobe tudo: http://localhost:8082
+#   docker compose down          # para tudo (os dados ficam no volume)
+#   docker compose down -v       # para tudo e APAGA os dados
+#
+# Para desenvolver com dotnet run e ng serve, suba só o banco:
+#
+#   docker compose up -d db
 name: racha-conta
 
 services:
@@ -25,6 +29,21 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  app:
+    build: .
+    environment:
+      ConnectionStrings__RachaConta: Host=db;Database=rachaconta;Username=rachaconta;Password=rachaconta
+      # Chave apenas para uso local; em produção, use um segredo longo e aleatório.
+      Jwt__Chave: ${JWT_CHAVE:-chave-local-do-docker-compose-troque-em-producao}
+      # Cria ou atualiza as tabelas quando a API inicia.
+      Banco__AplicarMigracoesAoIniciar: "true"
+    ports:
+      # Porta 8082 no host: a 8080 é a do encurtador e a 8081 costuma estar ocupada.
+      - "8082:8080"
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   postgres-dados:
