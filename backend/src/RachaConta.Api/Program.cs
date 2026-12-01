@@ -27,8 +27,9 @@ builder.Services.Configure<RouteHandlerOptions>(opcoes => opcoes.ThrowOnBadReque
 builder.Services.ConfigureHttpJsonOptions(opcoes =>
     opcoes.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 
-var connectionString = builder.Configuration.GetConnectionString("RachaConta")
-    ?? throw new InvalidOperationException("A connection string 'RachaConta' não foi configurada.");
+// Aceita também o formato de URL (postgresql://...) dos serviços de PostgreSQL gerenciado.
+var connectionString = ConexaoDoBanco.Normalizar(builder.Configuration.GetConnectionString("RachaConta")
+    ?? throw new InvalidOperationException("A connection string 'RachaConta' não foi configurada."));
 builder.Services.AddDbContext<AppDbContext>(opcoes => opcoes.UseNpgsql(connectionString));
 
 // Hash de senha do ASP.NET Core Identity: PBKDF2 com HMAC-SHA512, salt aleatório e 100 mil iterações.

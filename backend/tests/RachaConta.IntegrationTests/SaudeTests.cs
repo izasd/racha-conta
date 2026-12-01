@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.AspNetCore.Hosting;
+using Npgsql;
 using RachaConta.IntegrationTests.Infraestrutura;
 
 namespace RachaConta.IntegrationTests;
@@ -14,6 +15,20 @@ public class SaudeTests(ApiFactory api)
 
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
         Assert.Equal("Healthy", await resposta.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Saude_ComAConexaoEmFormatoDeUrl_Retorna200()
+    {
+        // O formato que serviços como o Neon mostram para copiar: postgresql://usuario:senha@host:porta/banco
+        var conexao = new NpgsqlConnectionStringBuilder(api.ConnectionString);
+        var url = $"postgresql://{Uri.EscapeDataString(conexao.Username!)}:{Uri.EscapeDataString(conexao.Password!)}"
+            + $"@{conexao.Host}:{conexao.Port}/{conexao.Database}?sslmode=disable";
+
+        await using var comUrl = api.WithWebHostBuilder(host => host.UseSetting("ConnectionStrings:RachaConta", url));
+        var resposta = await comUrl.CreateClient().GetAsync("/api/saude");
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
     }
 
     [Fact]
