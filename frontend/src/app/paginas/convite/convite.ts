@@ -14,7 +14,7 @@ import { lerErros } from '../../nucleo/erros';
   imports: [RouterLink],
   template: `
     @if (erro(); as mensagem) {
-      <section class="convite" aria-labelledby="titulo-convite">
+      <section class="convite cartao" aria-labelledby="titulo-convite">
         <h1 id="titulo-convite">Não deu para entrar no grupo</h1>
         <p role="alert">{{ mensagem }}</p>
         <a routerLink="/grupos">Ver seus grupos</a>
@@ -27,7 +27,8 @@ import { lerErros } from '../../nucleo/erros';
     .convite {
       display: grid;
       gap: 1rem;
-      max-width: 46ch;
+      max-width: 40rem;
+      margin-inline: auto;
     }
   `,
 })

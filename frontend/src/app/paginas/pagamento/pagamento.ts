@@ -2,6 +2,7 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { Icone } from '../../componentes/icone/icone';
 import { Grupo, RegistrarPagamentoPedido } from '../../nucleo/api';
 import { dataLocal } from '../../nucleo/datas';
 import { VALOR_MAXIMO_CENTAVOS, formatarNumero, formatarReais, lerReais } from '../../nucleo/dinheiro';
@@ -19,7 +20,7 @@ const CAMPOS_DA_API: Record<string, Campo> = { deId: 'deId', paraId: 'paraId', v
  */
 @Component({
   selector: 'app-pagamento',
-  imports: [RouterLink],
+  imports: [RouterLink, Icone],
   templateUrl: './pagamento.html',
   styleUrl: './pagamento.css',
 })

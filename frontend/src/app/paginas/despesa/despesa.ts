@@ -2,7 +2,9 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { Icone } from '../../componentes/icone/icone';
 import { Despesa, Grupo, ParticipantePedido, SalvarDespesaPedido, TipoDivisao } from '../../nucleo/api';
+import { corDoAvatar, iniciais } from '../../nucleo/avatar';
 import { dataLocal } from '../../nucleo/datas';
 import {
   CEM_POR_CENTO,
@@ -34,7 +36,7 @@ const porcentagemParaCampo = (pontosBase: number) => formatarPorcentagem(pontosB
 
 @Component({
   selector: 'app-despesa',
-  imports: [RouterLink],
+  imports: [RouterLink, Icone],
   templateUrl: './despesa.html',
   styleUrl: './despesa.css',
 })
@@ -70,6 +72,8 @@ export class FormularioDeDespesa {
 
   protected readonly totalCentavos = computed(() => lerReais(this.valor()));
   protected readonly divisao = computed(() => calcularDivisao(this.totalCentavos(), this.tipo(), this.participantes()));
+  /** A barra enche até 100%; quando a soma passa do total, fica cheia e vermelha. */
+  protected readonly larguraDaBarra = computed(() => Math.min(this.divisao().fracao, 1) * 100);
 
   // Os erros de cada campo aparecem depois da primeira tentativa de salvar.
   protected readonly tentouSalvar = signal(false);
@@ -81,6 +85,8 @@ export class FormularioDeDespesa {
   protected readonly confirmandoExclusao = signal(false);
 
   protected readonly reais = formatarReais;
+  protected readonly iniciais = iniciais;
+  protected readonly cor = corDoAvatar;
   protected readonly tipos: { valor: TipoDivisao; nome: string }[] = [
     { valor: 'igual', nome: 'Igual' },
     { valor: 'porValor', nome: 'Por valor' },
@@ -128,6 +134,11 @@ export class FormularioDeDespesa {
     }
 
     this.pronto.set(true);
+  }
+
+  /** O nome de verdade (e não "Você"), para as iniciais do avatar. */
+  protected nomeReal(id: string): string {
+    return this.membros().find((m) => m.id === id)?.nome ?? '';
   }
 
   protected texto(evento: Event): string {

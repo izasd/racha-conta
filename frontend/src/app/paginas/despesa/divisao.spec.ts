@@ -21,6 +21,7 @@ describe('calcularDivisao', () => {
         [C, 3333],
       ]);
       expect(r.resumo).toBe('Dividido igualmente entre 3 pessoas.');
+      expect(r.fracao).toBe(1);
       expect(semNbsp(r.soma)).toBe('R$ 100,00');
       expect(r.pronta).toBe(true);
     });
@@ -46,6 +47,7 @@ describe('calcularDivisao', () => {
       const r = calcularDivisao(10000, 'porValor', [pessoa(A, { valor: '60' }), pessoa(B, { valor: '30,00' })]);
 
       expect(semNbsp(r.soma)).toBe('R$ 90,00');
+      expect(r.fracao).toBe(0.9);
       expect(semNbsp(r.resumo)).toBe('Faltam R$ 10,00 para fechar R$ 100,00.');
       expect(r.situacao).toBe('falta');
       expect(r.pronta).toBe(false);
@@ -55,6 +57,7 @@ describe('calcularDivisao', () => {
       const r = calcularDivisao(10000, 'porValor', [pessoa(A, { valor: '70' }), pessoa(B, { valor: '35' })]);
 
       expect(semNbsp(r.resumo)).toBe('Passou R$ 5,00 de R$ 100,00.');
+      expect(r.fracao).toBe(1.05);
       expect(r.situacao).toBe('passou');
     });
 

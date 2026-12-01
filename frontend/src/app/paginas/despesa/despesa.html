@@ -1,5 +1,5 @@
 @if (grupo.error() || despesa.error()) {
-  <section class="nao-encontrado" aria-labelledby="titulo-erro">
+  <section class="nao-encontrado cartao" aria-labelledby="titulo-erro">
     <h1 id="titulo-erro">{{ editando() ? 'Despesa não encontrada' : 'Grupo não encontrado' }}</h1>
     <p>{{ editando() ? 'Ela pode ter sido excluída por alguém do grupo.' : 'Ele não existe ou você não faz parte dele.' }}</p>
     <a [routerLink]="['/grupos', id()]">Voltar para o grupo</a>
@@ -7,115 +7,130 @@
 } @else if (pronto()) {
   <form class="formulario" (submit)="$event.preventDefault(); salvar()" novalidate>
     <header class="topo">
-      <a class="voltar" [routerLink]="['/grupos', id()]">{{ grupo.value()?.nome }}</a>
-      <h1>{{ editando() ? 'Editar despesa' : 'Lançar despesa' }}</h1>
+      <a class="voltar" [routerLink]="['/grupos', id()]"><app-icone nome="voltar" /> {{ grupo.value()?.nome }}</a>
+      <h1>{{ editando() ? 'Editar despesa' : 'Nova despesa' }}</h1>
     </header>
 
-    <div class="campo">
-      <label for="descricao">O que foi pago</label>
-      <input id="descricao" type="text" maxlength="100" placeholder="Ex.: Mercado" autocomplete="off"
-        [value]="descricao()" (input)="descricao.set(texto($event))"
-        [attr.aria-invalid]="erro('descricao') !== null" aria-describedby="erro-descricao">
-      @if (erro('descricao'); as mensagem) {
-        <span id="erro-descricao" class="erro-campo">{{ mensagem }}</span>
-      }
-    </div>
+    <section class="cartao secao" aria-labelledby="titulo-detalhes">
+      <h2 id="titulo-detalhes">O que foi pago</h2>
 
-    <div class="linha-dupla">
       <div class="campo">
-        <label for="valor">Valor</label>
-        <div class="com-prefixo">
-          <span aria-hidden="true">R$</span>
-          <input id="valor" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"
-            [value]="valor()" (input)="valor.set(texto($event))"
-            [attr.aria-invalid]="erro('valor') !== null" aria-describedby="erro-valor">
+        <label for="descricao">Descrição</label>
+        <input id="descricao" type="text" maxlength="100" placeholder="Ex.: Mercado" autocomplete="off"
+          [value]="descricao()" (input)="descricao.set(texto($event))"
+          [attr.aria-invalid]="erro('descricao') !== null" aria-describedby="erro-descricao">
+        @if (erro('descricao'); as mensagem) {
+          <span id="erro-descricao" class="erro-campo">{{ mensagem }}</span>
+        }
+      </div>
+
+      <div class="linha-dupla">
+        <div class="campo">
+          <label for="valor">Valor</label>
+          <div class="com-prefixo">
+            <span aria-hidden="true">R$</span>
+            <input id="valor" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"
+              [value]="valor()" (input)="valor.set(texto($event))"
+              [attr.aria-invalid]="erro('valor') !== null" aria-describedby="erro-valor">
+          </div>
+          @if (erro('valor'); as mensagem) {
+            <span id="erro-valor" class="erro-campo">{{ mensagem }}</span>
+          }
         </div>
-        @if (erro('valor'); as mensagem) {
-          <span id="erro-valor" class="erro-campo">{{ mensagem }}</span>
-        }
+
+        <div class="campo">
+          <label for="data">Data</label>
+          <input id="data" type="date" [value]="data()" (input)="data.set(texto($event))"
+            [attr.aria-invalid]="erro('data') !== null" aria-describedby="erro-data">
+          @if (erro('data'); as mensagem) {
+            <span id="erro-data" class="erro-campo">{{ mensagem }}</span>
+          }
+        </div>
       </div>
 
       <div class="campo">
-        <label for="data">Data</label>
-        <input id="data" type="date" [value]="data()" (input)="data.set(texto($event))"
-          [attr.aria-invalid]="erro('data') !== null" aria-describedby="erro-data">
-        @if (erro('data'); as mensagem) {
-          <span id="erro-data" class="erro-campo">{{ mensagem }}</span>
+        <label for="pago-por">Quem pagou</label>
+        <select id="pago-por" [value]="pagoPorId()" (change)="pagoPorId.set(texto($event))"
+          [attr.aria-invalid]="erro('pagoPorId') !== null" aria-describedby="erro-pago-por">
+          @for (membro of membros(); track membro.id) {
+            <option [value]="membro.id" [selected]="membro.id === pagoPorId()">{{ nomes().get(membro.id) }}</option>
+          }
+        </select>
+        @if (erro('pagoPorId'); as mensagem) {
+          <span id="erro-pago-por" class="erro-campo">{{ mensagem }}</span>
         }
       </div>
-    </div>
+    </section>
 
-    <div class="campo">
-      <label for="pago-por">Quem pagou</label>
-      <select id="pago-por" [value]="pagoPorId()" (change)="pagoPorId.set(texto($event))"
-        [attr.aria-invalid]="erro('pagoPorId') !== null" aria-describedby="erro-pago-por">
-        @for (membro of membros(); track membro.id) {
-          <option [value]="membro.id" [selected]="membro.id === pagoPorId()">{{ nomes().get(membro.id) }}</option>
-        }
-      </select>
-      @if (erro('pagoPorId'); as mensagem) {
-        <span id="erro-pago-por" class="erro-campo">{{ mensagem }}</span>
-      }
-    </div>
+    <section class="cartao secao participantes" aria-labelledby="titulo-divisao">
+      <h2 id="titulo-divisao">Como dividir</h2>
 
-    <fieldset class="tipos">
-      <legend class="rotulo">Como dividir</legend>
-      <div class="opcoes">
-        @for (opcao of tipos; track opcao.valor) {
-          <label class="opcao" [class.escolhida]="tipo() === opcao.valor">
-            <input type="radio" name="tipo" [value]="opcao.valor" [checked]="tipo() === opcao.valor"
-              (change)="mudarTipo(opcao.valor)">
-            {{ opcao.nome }}
-          </label>
-        }
-      </div>
-    </fieldset>
-
-    <fieldset class="participantes">
-      <legend class="rotulo">Quem participa</legend>
-      <ul class="lista">
-        @for (pessoa of participantes(); track pessoa.id) {
-          <li [class.fora]="!pessoa.incluido">
-            <label class="quem">
-              <input type="checkbox" [checked]="pessoa.incluido"
-                (change)="atualizar(pessoa.id, { incluido: $any($event.target).checked })">
-              {{ nomes().get(pessoa.id) }}
+      <fieldset class="tipos">
+        <legend class="visualmente-oculto">Forma de divisão</legend>
+        <div class="opcoes">
+          @for (opcao of tipos; track opcao.valor) {
+            <label class="opcao" [class.escolhida]="tipo() === opcao.valor">
+              <input type="radio" name="tipo" [value]="opcao.valor" [checked]="tipo() === opcao.valor"
+                (change)="mudarTipo(opcao.valor)">
+              {{ opcao.nome }}
             </label>
+          }
+        </div>
+      </fieldset>
 
-            @switch (tipo()) {
-              @case ('porValor') {
-                <div class="com-prefixo pequeno">
-                  <span aria-hidden="true">R$</span>
-                  <input type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"
-                    [attr.aria-label]="'Parte de ' + nomes().get(pessoa.id)" [disabled]="!pessoa.incluido"
-                    [value]="pessoa.valor" (input)="atualizar(pessoa.id, { valor: texto($event) })"
-                    [attr.aria-invalid]="divisao().erros.has(pessoa.id)">
-                </div>
-              }
-              @case ('porPorcentagem') {
-                <span class="previa">{{ pessoa.incluido && divisao().partes.has(pessoa.id) ? reais(divisao().partes.get(pessoa.id)!) : '' }}</span>
-                <div class="com-sufixo pequeno">
-                  <input type="text" inputmode="decimal" placeholder="0" autocomplete="off"
-                    [attr.aria-label]="'Porcentagem de ' + nomes().get(pessoa.id)" [disabled]="!pessoa.incluido"
-                    [value]="pessoa.porcentagem" (input)="atualizar(pessoa.id, { porcentagem: texto($event) })"
-                    [attr.aria-invalid]="divisao().erros.has(pessoa.id)">
-                  <span aria-hidden="true">%</span>
-                </div>
-              }
-              @default {
-                <span class="previa tinta">{{ pessoa.incluido && divisao().partes.has(pessoa.id) ? reais(divisao().partes.get(pessoa.id)!) : '' }}</span>
-              }
-            }
-            @if (divisao().erros.get(pessoa.id); as mensagem) {
-              <span class="erro-campo erro-pessoa">{{ mensagem }}</span>
-            }
-          </li>
-        }
-      </ul>
+      <fieldset>
+        <legend class="rotulo">Quem participa</legend>
+        <ul class="lista">
+          @for (pessoa of participantes(); track pessoa.id) {
+            <li [class.fora]="!pessoa.incluido">
+              <label class="quem">
+                <input type="checkbox" [checked]="pessoa.incluido"
+                  (change)="atualizar(pessoa.id, { incluido: $any($event.target).checked })">
+                <span class="avatar" [attr.data-cor]="cor(pessoa.id)" aria-hidden="true">{{ iniciais(nomeReal(pessoa.id)) }}</span>
+                {{ nomes().get(pessoa.id) }}
+              </label>
 
-      <div class="soma">
-        <span class="rotulo">Soma</span>
-        <span class="tinta valor-soma">{{ divisao().soma }}</span>
+              @switch (tipo()) {
+                @case ('porValor') {
+                  <div class="com-prefixo pequeno">
+                    <span aria-hidden="true">R$</span>
+                    <input type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"
+                      [attr.aria-label]="'Parte de ' + nomes().get(pessoa.id)" [disabled]="!pessoa.incluido"
+                      [value]="pessoa.valor" (input)="atualizar(pessoa.id, { valor: texto($event) })"
+                      [attr.aria-invalid]="divisao().erros.has(pessoa.id)">
+                  </div>
+                }
+                @case ('porPorcentagem') {
+                  <span class="previa valor">{{ pessoa.incluido && divisao().partes.has(pessoa.id) ? reais(divisao().partes.get(pessoa.id)!) : '' }}</span>
+                  <div class="com-sufixo pequeno">
+                    <input type="text" inputmode="decimal" placeholder="0" autocomplete="off"
+                      [attr.aria-label]="'Porcentagem de ' + nomes().get(pessoa.id)" [disabled]="!pessoa.incluido"
+                      [value]="pessoa.porcentagem" (input)="atualizar(pessoa.id, { porcentagem: texto($event) })"
+                      [attr.aria-invalid]="divisao().erros.has(pessoa.id)">
+                    <span aria-hidden="true">%</span>
+                  </div>
+                }
+                @default {
+                  <span class="previa valor">{{ pessoa.incluido && divisao().partes.has(pessoa.id) ? reais(divisao().partes.get(pessoa.id)!) : '' }}</span>
+                }
+              }
+              @if (divisao().erros.get(pessoa.id); as mensagem) {
+                <span class="erro-campo erro-pessoa">{{ mensagem }}</span>
+              }
+            </li>
+          }
+        </ul>
+      </fieldset>
+
+      <!-- A soma das partes chegando ao total, enquanto a pessoa digita. -->
+      <div class="soma" [attr.data-situacao]="divisao().situacao">
+        <div class="barra" aria-hidden="true">
+          <span [style.width.%]="larguraDaBarra()"></span>
+        </div>
+        <div class="linha-soma">
+          <span class="rotulo">Soma das partes</span>
+          <span class="valor valor-soma">{{ divisao().soma }}</span>
+        </div>
         <p class="resumo" [class.deve]="divisao().situacao === 'falta' || divisao().situacao === 'passou'"
           [class.recebe]="divisao().situacao === 'fechou'" aria-live="polite">
           {{ divisao().resumo }}
@@ -124,7 +139,7 @@
       @if (erroDaApiNosParticipantes(); as mensagem) {
         <p class="erro-campo" role="alert">{{ mensagem }}</p>
       }
-    </fieldset>
+    </section>
 
     @if (erroGeral(); as mensagem) {
       <p class="aviso-erro" role="alert">{{ mensagem }}</p>

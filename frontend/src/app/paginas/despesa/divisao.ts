@@ -26,8 +26,10 @@ export interface ResultadoDaDivisao {
   partes: Map<string, number>;
   /** Pontos-base de cada participante, na divisão por porcentagem. */
   pontosBase: Map<string, number>;
-  /** A soma que aparece embaixo da lista, como a soma no pé de uma coluna. */
+  /** A soma que aparece embaixo da lista. */
   soma: string;
+  /** Quanto da soma já foi preenchido (1 = fechou; acima de 1, passou). Desenha a barra. */
+  fracao: number;
   resumo: string;
   situacao: SituacaoDaSoma;
   /** Valor ou porcentagem inválidos, por participante. */
@@ -50,6 +52,7 @@ export function calcularDivisao(
     partes: new Map(),
     pontosBase: new Map(),
     soma: '',
+    fracao: 0,
     resumo: '',
     situacao: 'neutra',
     erros: new Map(),
@@ -113,6 +116,7 @@ export function calcularDivisao(
     return semBase(resultado, totalCentavos, incluidos.length);
   }
 
+  resultado.fracao = 1;
   resultado.resumo = `Dividido igualmente entre ${incluidos.length} ${incluidos.length === 1 ? 'pessoa' : 'pessoas'}.`;
   resultado.situacao = 'fechou';
   resultado.pronta = true;
@@ -142,6 +146,7 @@ function fechar(
     return semBase(resultado, totalCentavos, incluidos);
   }
 
+  resultado.fracao = alvo > 0 ? soma / alvo : 0;
   const diferenca = alvo - soma;
   if (diferenca > 0) {
     resultado.resumo = `Faltam ${formatar(diferenca)} para fechar ${alvoTexto}.`;
