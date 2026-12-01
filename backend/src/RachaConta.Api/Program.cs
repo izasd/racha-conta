@@ -46,6 +46,9 @@ builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 
 var app = builder.Build();
 
+// Nos contêineres, o banco é atualizado aqui, antes de a API começar a atender.
+await app.AplicarMigracoesSeConfiguradoAsync();
+
 // Exceções não tratadas viram 500 e respostas de erro sem corpo (ex.: 401, rota
 // inexistente) ganham um corpo ProblemDetails.
 app.UseExceptionHandler();
