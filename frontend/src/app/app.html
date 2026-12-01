@@ -2,10 +2,17 @@
 
 <header class="cabecalho">
   <div class="cabecalho-interno">
-    <a class="marca tinta" routerLink="/grupos" aria-label="RachaConta, início">racha<span class="corte" aria-hidden="true">/</span>conta</a>
+    <a class="marca" routerLink="/grupos" aria-label="RachaConta, início">
+      <svg class="simbolo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" />
+        <path d="M20.5 6 11.5 26" />
+      </svg>
+      <span>RachaConta</span>
+    </a>
 
     @if (sessao.usuario(); as usuario) {
       <nav class="conta" aria-label="Conta">
+        <span class="avatar" [attr.data-cor]="cor(usuario.id)" aria-hidden="true">{{ iniciais(usuario.nome) }}</span>
         <span class="conta-nome">{{ usuario.nome }}</span>
         <button type="button" class="botao botao-secundario botao-pequeno" (click)="sair()">Sair</button>
       </nav>

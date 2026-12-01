@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { corDoAvatar, iniciais } from './nucleo/avatar';
 import { Sessao } from './nucleo/sessao';
 
 @Component({
@@ -11,6 +12,9 @@ import { Sessao } from './nucleo/sessao';
 export class App {
   protected readonly sessao = inject(Sessao);
   private readonly router = inject(Router);
+
+  protected readonly iniciais = iniciais;
+  protected readonly cor = corDoAvatar;
 
   protected sair(): void {
     this.sessao.sair();
