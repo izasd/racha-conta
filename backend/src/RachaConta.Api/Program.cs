@@ -6,6 +6,7 @@ using RachaConta.Api.Atividades;
 using RachaConta.Api.Dados;
 using RachaConta.Api.Despesas;
 using RachaConta.Api.Grupos;
+using RachaConta.Api.Hospedagem;
 using RachaConta.Api.Limites;
 using RachaConta.Api.Pagamentos;
 using RachaConta.Api.Saldos;
@@ -49,10 +50,15 @@ builder.Services.AddLimitesDeRequisicao();
 // Verificação de saúde para a hospedagem: a API está de pé e consegue falar com o banco.
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 
+// IP de quem acessa e HTTPS repassados pelo proxy da hospedagem (ver Hospedagem/ProxyReverso.cs).
+builder.Services.AddProxyReverso(builder.Configuration);
+
 var app = builder.Build();
 
 // Nos contêineres, o banco é atualizado aqui, antes de a API começar a atender.
 await app.AplicarMigracoesSeConfiguradoAsync();
+
+app.UseProxyReverso();
 
 // Exceções não tratadas viram 500 e respostas de erro sem corpo (ex.: 401, rota
 // inexistente) ganham um corpo ProblemDetails.
