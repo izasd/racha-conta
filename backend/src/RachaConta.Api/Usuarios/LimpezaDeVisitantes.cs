@@ -46,19 +46,8 @@ public class LimpezaDeVisitantes(
         {
             await using var escopo = scopeFactory.CreateAsyncScope();
             var db = escopo.ServiceProvider.GetRequiredService<AppDbContext>();
-            var limite = relogio.GetUtcNow().UtcDateTime - Validade;
 
-            var expiradas = db.Users.Where(u => u.EhVisitante && u.CriadoEm < limite);
-
-            await using var transacao = await db.Database.BeginTransactionAsync(ct);
-
-            await db.Groups
-                .Where(g => expiradas.Any(u => u.Id == g.CriadoPorId))
-                .ExecuteDeleteAsync(ct);
-
-            var apagadas = await expiradas.ExecuteDeleteAsync(ct);
-
-            await transacao.CommitAsync(ct);
+            var apagadas = await ApagarExpiradasAsync(db, relogio.GetUtcNow().UtcDateTime, ct);
 
             if (apagadas > 0)
             {
@@ -69,5 +58,27 @@ public class LimpezaDeVisitantes(
         {
             logger.LogError(ex, "Falha ao apagar as contas de visitante expiradas.");
         }
+    }
+
+    /// <summary>
+    /// Apaga as contas de visitante criadas antes de <paramref name="agora"/> menos a validade, e
+    /// os grupos delas, numa transação. Devolve quantas contas foram apagadas. Separado do serviço
+    /// para os testes rodarem a limpeza sem esperar.
+    /// </summary>
+    public static async Task<int> ApagarExpiradasAsync(AppDbContext db, DateTime agora, CancellationToken ct)
+    {
+        var limite = agora - Validade;
+        var expiradas = db.Users.Where(u => u.EhVisitante && u.CriadoEm < limite);
+
+        await using var transacao = await db.Database.BeginTransactionAsync(ct);
+
+        await db.Groups
+            .Where(g => expiradas.Any(u => u.Id == g.CriadoPorId))
+            .ExecuteDeleteAsync(ct);
+
+        var apagadas = await expiradas.ExecuteDeleteAsync(ct);
+
+        await transacao.CommitAsync(ct);
+        return apagadas;
     }
 }
