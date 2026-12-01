@@ -1,31 +1,33 @@
 @if (itens().length === 0) {
-  <p class="vazio">Nada lançado ainda. A primeira despesa do grupo aparece aqui.</p>
+  <div class="vazio cartao">
+    <p class="titulo-vazio">Nada lançado ainda.</p>
+    <p class="suave">Use "Nova despesa" para lançar a primeira conta do grupo.</p>
+  </div>
 } @else {
-  <ol class="lista">
-    @for (item of itens(); track item.id) {
-      <li class="item" [class.pagamento]="item.tipo === 'pagamento'">
-        <span class="dia">
-          @if (item.mostrarData) {
-            <time [attr.datetime]="item.data">
-              <span class="numero tinta">{{ item.data | date: 'd' }}</span>
-              <span class="mes">{{ item.data | date: 'MMM' }}</span>
-            </time>
-          }
-        </span>
-
-        <span class="titulo">
-          @if (item.tipo === 'despesa') {
-            <a [routerLink]="['/grupos', grupoId(), 'despesas', item.id]">{{ item.titulo }}</a>
-          } @else {
-            {{ item.titulo }}
-          }
-        </span>&ngsp;
-        <span class="valor tinta">{{ reais(item.valorCentavos) }}</span>&ngsp;
-        <span class="detalhe">{{ item.detalhe }}</span>
-        @if (item.paraVoce; as paraVoce) {
-          &ngsp;<span class="para-voce" [class]="paraVoce.situacao">{{ paraVoce.texto }}</span>
+  @for (dia of dias(); track dia.data) {
+    <section class="dia" [attr.aria-label]="dia.titulo">
+      <h3 class="titulo-dia"><time [attr.datetime]="dia.data">{{ dia.titulo }}</time></h3>
+      <ul class="lista cartao">
+        @for (item of dia.itens; track item.id) {
+          <li class="item" [class.pagamento]="item.tipo === 'pagamento'">
+            <span class="icone" aria-hidden="true">
+              <app-icone [nome]="item.tipo === 'despesa' ? 'recibo' : 'pagamento'" />
+            </span>
+            <span class="titulo">
+              @if (item.tipo === 'despesa') {
+                <a [routerLink]="['/grupos', grupoId(), 'despesas', item.id]">{{ item.titulo }}</a>
+              } @else {
+                {{ item.titulo }}
+              }
+            </span>&ngsp;
+            <span class="valor">{{ reais(item.valorCentavos) }}</span>&ngsp;
+            <span class="detalhe">{{ item.detalhe }}</span>
+            @if (item.paraVoce; as paraVoce) {
+              &ngsp;<span class="para-voce" [class]="paraVoce.situacao">{{ paraVoce.texto }}</span>
+            }
+          </li>
         }
-      </li>
-    }
-  </ol>
+      </ul>
+    </section>
+  }
 }

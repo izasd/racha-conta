@@ -1,89 +1,99 @@
+:host {
+  display: grid;
+  gap: 1.25rem;
+}
+
 .vazio {
+  display: grid;
+  gap: 0.25rem;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+
+.titulo-vazio {
+  font-weight: 700;
+}
+
+.dia {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.titulo-dia {
+  padding-inline: 0.25rem;
   color: var(--texto-suave);
+  font-size: var(--t-1);
+  font-weight: 700;
 }
 
 .lista {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--pauta);
 }
 
-/*
- * Linha de caderno: o dia à esquerda da margem vermelha, o lançamento à direita. A margem é
- * desenhada no fundo de cada item para continuar sem falhas de um item para o outro.
- */
+/* Linha de extrato: ícone, o que foi e quem pagou à esquerda; o valor à direita. */
 .item {
-  --largura-dia: 3.25rem;
-
   display: grid;
-  grid-template-columns: var(--largura-dia) minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    'dia titulo valor'
-    'dia detalhe para-voce';
-  column-gap: 0.9rem;
+    'icone titulo valor'
+    'icone detalhe para-voce';
+  column-gap: 0.85rem;
   row-gap: 0.1rem;
   align-items: baseline;
-  padding-block: 0.7rem;
-  border-bottom: 1px solid var(--pauta);
-  background-image: linear-gradient(
-    to right,
-    transparent var(--largura-dia),
-    var(--margem) var(--largura-dia),
-    var(--margem) calc(var(--largura-dia) + 1.5px),
-    transparent 0
-  );
+  padding: 0.85rem 1.25rem;
+}
+
+.item + .item {
+  border-top: 1px solid var(--divisoria);
 }
 
 /* No celular, o título ganha a linha inteira e o valor desce para a linha de quem pagou. */
 @media (max-width: 30rem) {
   .item {
     grid-template-areas:
-      'dia titulo titulo'
-      'dia detalhe valor'
-      'dia para-voce para-voce';
+      'icone titulo titulo'
+      'icone detalhe valor'
+      'icone para-voce para-voce';
   }
 }
 
-.dia {
-  grid-area: dia;
-  align-self: start;
-  padding-right: 0.6rem;
-  text-align: right;
+.icone {
+  grid-area: icone;
+  display: inline-grid;
+  align-self: center;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--verde-claro);
+  color: var(--verde);
 }
 
-time {
-  display: grid;
-  line-height: 1.1;
-}
-
-.numero {
-  font-size: var(--t1);
-}
-
-.mes {
-  color: var(--texto-suave);
-  font-size: var(--t-1);
+.pagamento .icone {
+  background: var(--azul-claro);
+  color: var(--azul);
 }
 
 .titulo {
   grid-area: titulo;
   overflow-wrap: anywhere;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .titulo a {
   color: var(--texto);
-  text-decoration-color: var(--pauta);
+  text-decoration: none;
 }
 
 .titulo a:hover {
-  color: var(--azul);
-  text-decoration-color: currentColor;
+  color: var(--verde);
+  text-decoration: underline;
 }
 
 .pagamento .titulo {
-  font-weight: 400;
+  font-weight: 600;
 }
 
 .valor {
@@ -103,10 +113,10 @@ time {
 
 .para-voce {
   grid-area: para-voce;
-  font-weight: 600;
+  font-weight: 700;
   text-align: right;
 }
 
 .para-voce.quite {
-  font-weight: 400;
+  font-weight: 500;
 }

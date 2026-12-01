@@ -1,5 +1,5 @@
 @if (naoEncontrado()) {
-  <section class="nao-encontrado" aria-labelledby="titulo-nao-encontrado">
+  <section class="nao-encontrado cartao" aria-labelledby="titulo-nao-encontrado">
     <h1 id="titulo-nao-encontrado">Grupo não encontrado</h1>
     <p>Ele não existe ou você não faz parte dele. Para entrar num grupo, peça o link de convite a alguém de lá.</p>
     <a routerLink="/grupos">Ver seus grupos</a>
@@ -11,114 +11,151 @@
   </div>
 } @else if (grupo.value(); as grupoAtual) {
   <article class="pagina-grupo">
-    <header class="topo">
-      <a class="voltar" routerLink="/grupos">Seus grupos</a>
-      <h1>{{ grupoAtual.nome }}</h1>
-      <p class="pessoas">{{ pessoas() }}</p>
+    <a class="voltar" routerLink="/grupos"><app-icone nome="voltar" /> Seus grupos</a>
 
-      @if (grupoAtual.membros.length === 1 && !copiado()) {
-        <p class="sozinho">Por enquanto só você está no grupo. Copie o link de convite e mande para a turma.</p>
-      }
-      <div class="convite">
-        <button type="button" class="botao botao-secundario botao-pequeno" (click)="copiarConvite(grupoAtual.codigoConvite)">
-          Copiar link de convite
+    <!-- O topo do grupo, como o saldo no topo de um app de banco. -->
+    <section class="topo-grupo" aria-labelledby="titulo-grupo">
+      <div class="cabeca">
+        <div class="identidade">
+          <h1 id="titulo-grupo">{{ grupoAtual.nome }}</h1>
+          <p class="pessoas">
+            <span class="avatares" aria-hidden="true">
+              @for (membro of grupoAtual.membros.slice(0, 5); track membro.id) {
+                <span class="avatar" [attr.data-cor]="cor(membro.id)">{{ iniciais(membro.nome) }}</span>
+              }
+            </span>
+            <span class="nomes">{{ pessoas() }}</span>
+          </p>
+        </div>
+        <button type="button" class="botao botao-claro botao-pequeno convidar" (click)="copiarConvite(grupoAtual.codigoConvite)">
+          <app-icone nome="convidar" /> Convidar
         </button>
-        <span class="copiado" role="status">
-          @if (copiado()) {
-            Link copiado. Mande para quem vai entrar no grupo.
-          }
-        </span>
       </div>
+
+      <p class="copiado" role="status">
+        @if (copiado()) {
+          <app-icone nome="certo" /> Link de convite copiado. Mande para quem vai entrar no grupo.
+        } @else if (grupoAtual.membros.length === 1) {
+          Por enquanto só você está no grupo. Use "Convidar" para copiar o link e mande para a turma.
+        }
+      </p>
       @if (linkParaCopiar(); as link) {
         <div class="campo copiar-a-mao">
           <label for="link-convite">O navegador não deixou copiar. Copie o link daqui:</label>
           <input id="link-convite" type="text" readonly [value]="link" (focus)="$any($event.target).select()">
         </div>
       }
-    </header>
 
-    <section class="meu-saldo" aria-label="Seu saldo no grupo">
-      <p class="frase tinta">
+      <div class="meu-saldo">
         @switch (situacao(meuSaldo())) {
           @case ('deve') {
-            Você deve <span class="deve">{{ reais(-meuSaldo()) }}</span> no grupo.
+            <span class="rotulo">Você deve</span>&ngsp;
+            <span class="valor">{{ reais(-meuSaldo()) }}</span>
           }
           @case ('recebe') {
-            Te devem <span class="recebe">{{ reais(meuSaldo()) }}</span> no grupo.
+            <span class="rotulo">Você tem a receber</span>&ngsp;
+            <span class="valor">{{ reais(meuSaldo()) }}</span>
           }
           @default {
-            Você está quite com o grupo.
+            <span class="rotulo">Seu saldo:</span>&ngsp;
+            <span class="valor">Você está quite</span>
           }
-        }
-      </p>
-      <div class="acoes">
-        <a class="botao" [routerLink]="['/grupos', grupoAtual.id, 'despesas', 'nova']">Lançar despesa</a>
-        <!-- Com uma pessoa só, não há para quem pagar. -->
-        @if (grupoAtual.membros.length > 1) {
-          <a class="botao botao-secundario" [routerLink]="['/grupos', grupoAtual.id, 'pagamentos', 'novo']">Registrar pagamento</a>
         }
       </div>
+
+      @if (meusAcertos().length > 0) {
+        <ul class="meus-acertos">
+          @for (acerto of meusAcertos(); track acerto.deId + acerto.paraId) {
+            <li>
+              <span>
+                @if (acerto.deId === euId) {
+                  Pague <strong>{{ reais(acerto.valorCentavos) }}</strong> para {{ acerto.paraNome }}
+                } @else {
+                  {{ acerto.deNome }} deve te pagar <strong>{{ reais(acerto.valorCentavos) }}</strong>
+                }
+              </span>
+              <a class="botao botao-claro botao-pequeno"
+                [routerLink]="['/grupos', grupoAtual.id, 'pagamentos', 'novo']"
+                [queryParams]="{ de: acerto.deId, para: acerto.paraId, valor: acerto.valorCentavos }">
+                {{ acerto.deId === euId ? 'Registrar pagamento' : 'Registrar recebimento' }}
+              </a>
+            </li>
+          }
+        </ul>
+      }
+
+      <a class="botao botao-claro nova-despesa" [routerLink]="['/grupos', grupoAtual.id, 'despesas', 'nova']">
+        <app-icone nome="mais" /> Nova despesa
+      </a>
     </section>
 
-    <div class="colunas">
-      <div class="contas">
-        <section aria-labelledby="titulo-acertos">
-          <h2 id="titulo-acertos">Para acertar as contas</h2>
-          @if (sugestoes.value().length === 0) {
-            <p class="suave">Todo mundo está quite. Não há pagamentos a fazer.</p>
-          } @else {
-            <p class="suave">O menor número de pagamentos para todo mundo ficar quite.</p>
-            <ul class="acertos">
-              @for (sugestao of sugestoes.value(); track sugestao.deId + sugestao.paraId) {
-                <li>
-                  <span class="quem">
-                    <span class="deve">{{ nome(sugestao.deId, sugestao.deNome) }}</span>
-                    paga para
-                    <span class="recebe">{{ nome(sugestao.paraId, sugestao.paraNome, false) }}</span>
-                  </span>&ngsp;
-                  <span class="valor tinta">{{ reais(sugestao.valorCentavos) }}</span>&ngsp;
-                  <a class="botao botao-secundario botao-pequeno"
-                    [routerLink]="['/grupos', grupoAtual.id, 'pagamentos', 'novo']"
-                    [queryParams]="{ de: sugestao.deId, para: sugestao.paraId, valor: sugestao.valorCentavos }"
-                    [attr.aria-label]="'Registrar o pagamento de ' + sugestao.deNome + ' para ' + sugestao.paraNome">
-                    Registrar
-                  </a>
-                </li>
-              }
-            </ul>
-          }
-        </section>
+    <div class="abas" role="tablist" aria-label="Seções do grupo" (keydown)="teclaNasAbas($event)">
+      <button type="button" role="tab" id="aba-extrato" aria-controls="painel-extrato"
+        [attr.aria-selected]="aba() === 'extrato'" [attr.tabindex]="aba() === 'extrato' ? 0 : -1"
+        (click)="aba.set('extrato')">Extrato</button>
+      <button type="button" role="tab" id="aba-saldos" aria-controls="painel-saldos"
+        [attr.aria-selected]="aba() === 'saldos'" [attr.tabindex]="aba() === 'saldos' ? 0 : -1"
+        (click)="aba.set('saldos')">Saldos</button>
+    </div>
 
-        <section aria-labelledby="titulo-saldos">
-          <h2 id="titulo-saldos">Saldos</h2>
-          <ul class="saldos pautado">
-            @for (membro of grupoAtual.membros; track membro.id) {
-              <li>
-                <span class="nome">{{ nome(membro.id, membro.nome) }}</span>&ngsp;
-                @switch (situacao(membro.saldoCentavos)) {
-                  @case ('deve') {
-                    <span class="situacao">deve</span>&ngsp;
-                    <span class="tinta deve">{{ reais(-membro.saldoCentavos) }}</span>
-                  }
-                  @case ('recebe') {
-                    <span class="situacao">recebe</span>&ngsp;
-                    <span class="tinta recebe">{{ reais(membro.saldoCentavos) }}</span>
-                  }
-                  @default {
-                    <span class="situacao">quite</span>
-                  }
+    <section id="painel-extrato" role="tabpanel" aria-labelledby="aba-extrato" [hidden]="aba() !== 'extrato'">
+      <app-historico [itens]="historico()" [grupoId]="grupoAtual.id" />
+    </section>
+
+    <section id="painel-saldos" class="painel-saldos" role="tabpanel" aria-labelledby="aba-saldos"
+      [hidden]="aba() !== 'saldos'">
+      <div class="cartao">
+        <h2>Saldo de cada um</h2>
+        <ul class="saldos">
+          @for (membro of grupoAtual.membros; track membro.id) {
+            <li>
+              <span class="avatar" [attr.data-cor]="cor(membro.id)" aria-hidden="true">{{ iniciais(membro.nome) }}</span>
+              <span class="nome">{{ nome(membro.id, membro.nome) }}</span>&ngsp;
+              @switch (situacao(membro.saldoCentavos)) {
+                @case ('deve') {
+                  <span class="saldo"><span class="situacao">deve</span>&ngsp;<span class="valor deve">{{ reais(-membro.saldoCentavos) }}</span></span>
                 }
+                @case ('recebe') {
+                  <span class="saldo"><span class="situacao">a receber</span>&ngsp;<span class="valor recebe">{{ reais(membro.saldoCentavos) }}</span></span>
+                }
+                @default {
+                  <span class="saldo"><span class="selo recebe">quite</span></span>
+                }
+              }
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="cartao">
+        <h2>Para todo mundo ficar quite</h2>
+        @if (todosOsAcertos().length === 0) {
+          <p class="suave">Todo mundo está quite. Não há pagamentos a fazer.</p>
+        } @else {
+          <p class="suave">O menor número de pagamentos que zera os saldos de todo mundo.</p>
+          <ul class="acertos">
+            @for (sugestao of todosOsAcertos(); track sugestao.deId + sugestao.paraId) {
+              <li>
+                <span class="quem">{{ nome(sugestao.deId, sugestao.deNome) }} paga para {{ nome(sugestao.paraId, sugestao.paraNome, false) }}</span>&ngsp;
+                <span class="valor">{{ reais(sugestao.valorCentavos) }}</span>&ngsp;
+                <a class="botao botao-secundario botao-pequeno"
+                  [routerLink]="['/grupos', grupoAtual.id, 'pagamentos', 'novo']"
+                  [queryParams]="{ de: sugestao.deId, para: sugestao.paraId, valor: sugestao.valorCentavos }"
+                  [attr.aria-label]="'Registrar o pagamento de ' + sugestao.deNome + ' para ' + sugestao.paraNome">
+                  Registrar
+                </a>
               </li>
             }
           </ul>
-        </section>
+        }
+        <!-- Com uma pessoa só, não há para quem pagar. -->
+        @if (grupoAtual.membros.length > 1) {
+          <a class="outro-pagamento" [routerLink]="['/grupos', grupoAtual.id, 'pagamentos', 'novo']">
+            Registrar outro pagamento
+          </a>
+        }
       </div>
-
-      <section class="historico" aria-labelledby="titulo-historico">
-        <h2 id="titulo-historico">Histórico</h2>
-        <app-historico [itens]="historico()" [grupoId]="grupoAtual.id" />
-      </section>
-    </div>
+    </section>
   </article>
 } @else {
   <p class="suave">Carregando o grupo...</p>

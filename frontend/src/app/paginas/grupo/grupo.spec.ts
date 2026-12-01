@@ -56,8 +56,18 @@ const atividades: Atividade[] = [
   },
 ];
 
-const texto = (elemento: Element | null | undefined) =>
-  elemento?.textContent?.replace(/\s+/g, ' ').replaceAll(' ', ' ').trim();
+/**
+ * O texto como um leitor de tela lê: sem o que está escondido (aria-hidden, como as iniciais
+ * dos avatares) e com os espaços juntados (o \s também pega o espaço que não quebra a linha).
+ */
+function texto(elemento: Element | null | undefined): string | undefined {
+  if (!elemento) {
+    return undefined;
+  }
+  const copia = elemento.cloneNode(true) as Element;
+  copia.querySelectorAll('[aria-hidden="true"]').forEach((escondido) => escondido.remove());
+  return copia.textContent?.replace(/\s+/g, ' ').trim();
+}
 
 describe('PaginaDoGrupo', () => {
   let http: HttpTestingController;
@@ -85,10 +95,10 @@ describe('PaginaDoGrupo', () => {
   afterEach(() => http.verify());
 
   /** Responde as quatro consultas da página: os dados do grupo ou, com 404, o grupo não encontrado. */
-  async function responder(grupoOuErro: Grupo | 404 = grupo): Promise<void> {
+  async function responder(grupoOuErro: Grupo | 404 = grupo, sugestoesDoGrupo: Sugestao[] = sugestoes): Promise<void> {
     const respostas: [string, object | 404][] = [
       ['/api/grupos/g1', grupoOuErro],
-      ['/api/grupos/g1/sugestoes', sugestoes],
+      ['/api/grupos/g1/sugestoes', sugestoesDoGrupo],
       ['/api/grupos/g1/despesas', despesas],
       ['/api/grupos/g1/atividades', atividades],
     ];
@@ -109,38 +119,71 @@ describe('PaginaDoGrupo', () => {
     await responder();
 
     expect(texto(pagina.querySelector('h1'))).toBe('Viagem para Floripa');
-    expect(texto(pagina.querySelector('.pessoas'))).toBe('Você, Bruno e Carla');
-    expect(texto(pagina.querySelector('.frase'))).toBe('Você deve R$ 291,52 no grupo.');
+    expect(texto(pagina.querySelector('.nomes'))).toBe('Você, Bruno e Carla');
+    expect(texto(pagina.querySelector('.meu-saldo'))).toBe('Você deve R$ 291,52');
   });
 
   it('põe "Você" no começo da lista de pessoas, mesmo quando entrou depois', async () => {
     await responder({ ...grupo, membros: [grupo.membros[1], grupo.membros[0], grupo.membros[2]] });
 
-    expect(texto(pagina.querySelector('.pessoas'))).toBe('Você, Bruno e Carla');
+    expect(texto(pagina.querySelector('.nomes'))).toBe('Você, Bruno e Carla');
+  });
+
+  it('diz o que quem está vendo precisa pagar, com o atalho para registrar', async () => {
+    await responder();
+
+    const acertos = [...pagina.querySelectorAll('.meus-acertos li')];
+    expect(acertos.map((a) => texto(a))).toEqual(['Pague R$ 291,52 para Bruno Registrar pagamento']);
+    expect(acertos[0].querySelector('a')!.getAttribute('href')).toBe(
+      `/grupos/g1/pagamentos/novo?de=${EU}&para=${BRUNO}&valor=29152`,
+    );
+  });
+
+  it('diz quem deve pagar a quem está vendo', async () => {
+    await responder(grupo, [{ deId: CARLA, deNome: 'Carla', paraId: EU, paraNome: 'Ana', valorCentavos: 5000 }]);
+
+    expect([...pagina.querySelectorAll('.meus-acertos li')].map((a) => texto(a))).toEqual([
+      'Carla deve te pagar R$ 50,00 Registrar recebimento',
+    ]);
   });
 
   it('num grupo só com quem criou, chama para convidar a turma e não oferece pagamento', async () => {
-    await responder({ ...grupo, membros: [{ ...grupo.membros[0], saldoCentavos: 0 }] });
+    await responder({ ...grupo, membros: [{ ...grupo.membros[0], saldoCentavos: 0 }] }, []);
 
-    expect(texto(pagina.querySelector('.sozinho'))).toContain('Por enquanto só você está no grupo.');
-    const acoes = [...pagina.querySelectorAll('.acoes a')].map(texto);
-    expect(acoes).toEqual(['Lançar despesa']);
+    expect(texto(pagina.querySelector('.copiado'))).toContain('Por enquanto só você está no grupo.');
+    expect(pagina.querySelector('a[href*="pagamentos/novo"]')).toBeNull();
   });
 
   it('diz quando a pessoa está quite', async () => {
-    await responder({ ...grupo, membros: grupo.membros.map((m) => ({ ...m, saldoCentavos: 0 })) });
+    await responder({ ...grupo, membros: grupo.membros.map((m) => ({ ...m, saldoCentavos: 0 })) }, []);
 
-    expect(texto(pagina.querySelector('.frase'))).toBe('Você está quite com o grupo.');
+    expect(texto(pagina.querySelector('.meu-saldo'))).toBe('Seu saldo: Você está quite');
+    expect(pagina.querySelector('.meus-acertos')).toBeNull();
   });
 
-  it('lista as sugestões com um atalho para registrar cada pagamento', async () => {
+  it('abre no extrato e troca para os saldos pela aba', async () => {
+    await responder();
+    const painel = (id: string) => pagina.querySelector<HTMLElement>(`#${id}`)!;
+
+    expect(painel('painel-extrato').hidden).toBe(false);
+    expect(painel('painel-saldos').hidden).toBe(true);
+
+    pagina.querySelector<HTMLButtonElement>('#aba-saldos')!.click();
+    await fixture.whenStable();
+
+    expect(painel('painel-extrato').hidden).toBe(true);
+    expect(painel('painel-saldos').hidden).toBe(false);
+    expect(pagina.querySelector('#aba-saldos')!.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('lista todas as sugestões do grupo com um atalho para registrar cada pagamento', async () => {
     await responder();
 
     const linhas = [...pagina.querySelectorAll('.acertos li')];
     expect(linhas.map((l) => texto(l.querySelector('.quem')))).toEqual(['Você paga para Bruno', 'Carla paga para Bruno']);
-
-    const registrar = linhas[0].querySelector('a')!;
-    expect(registrar.getAttribute('href')).toBe(`/grupos/g1/pagamentos/novo?de=${EU}&para=${BRUNO}&valor=29152`);
+    expect(linhas[1].querySelector('a')!.getAttribute('href')).toBe(
+      `/grupos/g1/pagamentos/novo?de=${CARLA}&para=${BRUNO}&valor=20000`,
+    );
   });
 
   it('mostra o saldo de cada membro', async () => {
@@ -148,7 +191,7 @@ describe('PaginaDoGrupo', () => {
 
     expect([...pagina.querySelectorAll('.saldos li')].map(texto)).toEqual([
       'Você deve R$ 291,52',
-      'Bruno recebe R$ 491,52',
+      'Bruno a receber R$ 491,52',
       'Carla deve R$ 200,00',
     ]);
   });
@@ -164,9 +207,9 @@ describe('PaginaDoGrupo', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: copiar }, configurable: true });
     await responder();
 
-    pagina.querySelector<HTMLButtonElement>('.convite button')!.click();
+    pagina.querySelector<HTMLButtonElement>('.convidar')!.click();
 
-    await vi.waitFor(() => expect(texto(pagina.querySelector('.copiado'))).toContain('Link copiado'));
+    await vi.waitFor(() => expect(texto(pagina.querySelector('.copiado'))).toContain('Link de convite copiado'));
     expect(copiar).toHaveBeenCalledWith(`${window.location.origin}/convite/T7HtbKtcwAKp`);
   });
 
@@ -177,7 +220,7 @@ describe('PaginaDoGrupo', () => {
     });
     await responder();
 
-    pagina.querySelector<HTMLButtonElement>('.convite button')!.click();
+    pagina.querySelector<HTMLButtonElement>('.convidar')!.click();
 
     await vi.waitFor(() =>
       expect(pagina.querySelector<HTMLInputElement>('#link-convite')?.value).toContain('/convite/T7HtbKtcwAKp'),

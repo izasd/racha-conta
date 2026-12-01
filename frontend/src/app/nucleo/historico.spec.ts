@@ -92,18 +92,4 @@ describe('montarHistorico', () => {
     expect(itens.map((i) => i.titulo)).toEqual(['Carla pagou para você', 'Você pagou para Bruno']);
     expect(itens.every((i) => i.detalhe === 'Pagamento' && i.paraVoce === null)).toBe(true);
   });
-
-  it('mostra a data só no primeiro item de cada dia', () => {
-    const itens = montarHistorico(
-      [
-        atividade({ tipo: 'pagamento', id: '1', data: '2026-11-27', paraId: EU, paraNome: 'Ana' }),
-        atividade({ tipo: 'pagamento', id: '2', data: '2026-11-27', paraId: EU, paraNome: 'Ana' }),
-        atividade({ tipo: 'pagamento', id: '3', data: '2026-11-22', paraId: EU, paraNome: 'Ana' }),
-      ],
-      [],
-      EU,
-    );
-
-    expect(itens.map((i) => i.mostrarData)).toEqual([true, false, true]);
-  });
 });

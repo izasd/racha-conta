@@ -1,16 +1,35 @@
 .pagina-grupo {
   display: grid;
-  gap: 2.5rem;
-}
-
-.topo {
-  display: grid;
-  gap: 0.4rem;
+  gap: 1.25rem;
+  max-width: 44rem;
+  margin-inline: auto;
 }
 
 .voltar {
   justify-self: start;
-  font-size: var(--t-1);
+}
+
+/* Topo verde-escuro com o saldo grande, como num app de banco. */
+.topo-grupo {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border-radius: var(--raio-grande);
+  background: var(--verde-escuro);
+  color: #fff;
+}
+
+.cabeca {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.identidade {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
 }
 
 h1 {
@@ -18,124 +37,167 @@ h1 {
 }
 
 .pessoas {
-  color: var(--texto-suave);
-}
-
-.sozinho {
-  max-width: 46ch;
-  margin-top: 0.6rem;
-}
-
-.convite {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1rem;
-  margin-top: 0.6rem;
+  gap: 0.5rem 0.75rem;
+  color: #cfe6da;
+  font-size: var(--t-1);
+}
+
+.avatares {
+  display: flex;
+}
+
+.avatares .avatar {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-right: -0.4rem;
+  border: 2px solid var(--verde-escuro);
+  font-size: 0.6rem;
+}
+
+/* Vazia, a mensagem sai do fluxo mas continua anunciável pelo leitor de tela. */
+.copiado:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .copiado {
-  color: var(--verde);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #cfe6da;
   font-size: var(--t-1);
   font-weight: 600;
 }
 
-.copiar-a-mao {
-  max-width: 34rem;
-  margin-top: 0.5rem;
+.copiar-a-mao label {
+  color: #fff;
 }
 
-/* O saldo de quem está vendo, escrito à mão: é a primeira coisa que se procura no grupo. */
 .meu-saldo {
   display: grid;
-  gap: 1.25rem;
-  padding-block: 1.5rem;
-  border-block: 1px solid var(--pauta);
+  gap: 0.1rem;
 }
 
-.frase {
-  font-size: clamp(var(--t3), 4.5vw, var(--t5));
+.meu-saldo .rotulo {
+  color: #cfe6da;
+  font-weight: 600;
+}
+
+.meu-saldo .valor {
+  font-size: clamp(var(--t3), 7vw, 2.75rem);
   line-height: 1.1;
-  text-wrap: balance;
+  letter-spacing: -0.02em;
 }
 
-.acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.colunas {
+/* O que quem está vendo precisa fazer: pagar ou receber. */
+.meus-acertos {
   display: grid;
-  gap: 3rem;
-  align-items: start;
-}
-
-@media (min-width: 60rem) {
-  .colunas {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-    gap: 4rem;
-  }
-}
-
-.contas,
-.contas section,
-.historico {
-  display: grid;
-  gap: 1rem;
-}
-
-.contas {
-  gap: 3rem;
-}
-
-.acertos,
-.saldos {
+  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.acertos li {
+.meus-acertos li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 0.5rem 1rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--pauta);
+  padding: 0.75rem 1rem;
+  border-radius: var(--raio);
+  background: rgb(255 255 255 / 0.1);
 }
 
-.acertos li:first-child {
-  border-top: 1px solid var(--pauta);
+/* Botão branco sobre o verde-escuro. */
+.botao-claro,
+.botao-claro:hover {
+  border-color: #fff;
+  background: #fff;
+  color: #0a4f37;
 }
 
-.quem {
-  flex: 1 1 12rem;
+.botao-claro:hover {
+  background: #e3f2ea;
 }
 
-.acertos .valor {
-  font-size: var(--t1);
+.nova-despesa {
+  justify-self: start;
 }
 
-/* Cada saldo escrito sobre uma linha da pauta. */
-.saldos {
-  border-top: 1px solid var(--pauta);
-}
-
-.saldos li {
+/* Abas */
+.abas {
   display: flex;
-  align-items: flex-end;
-  gap: 0.5rem;
-  height: var(--linha);
-  padding: 0 0.25rem 0.45rem;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--divisoria);
 }
 
-.saldos .nome {
+[role='tab'] {
+  margin-bottom: -1px;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--texto-suave);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+[role='tab'][aria-selected='true'] {
+  border-bottom-color: var(--verde);
+  color: var(--texto);
+}
+
+.painel-saldos {
+  display: grid;
+  gap: 1rem;
+}
+
+.painel-saldos h2 {
+  margin-bottom: 0.75rem;
+}
+
+.saldos,
+.acertos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saldos li,
+.acertos li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.7rem;
+}
+
+.saldos li + li,
+.acertos li + li {
+  border-top: 1px solid var(--divisoria);
+}
+
+.acertos {
+  margin-top: 0.5rem;
+}
+
+.saldos .nome,
+.quem {
   flex: 1;
-  overflow: hidden;
+  min-width: 0;
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.saldo {
+  display: grid;
+  justify-items: end;
 }
 
 .situacao {
@@ -143,12 +205,16 @@ h1 {
   font-size: var(--t-1);
 }
 
-.saldos .tinta {
-  font-size: var(--t1);
+.outro-pagamento {
+  display: inline-block;
+  margin-top: 0.75rem;
+  font-size: var(--t-1);
+  font-weight: 600;
 }
 
 .nao-encontrado {
   display: grid;
   gap: 1rem;
-  max-width: 46ch;
+  max-width: 44rem;
+  margin-inline: auto;
 }

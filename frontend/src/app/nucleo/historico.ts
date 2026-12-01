@@ -7,8 +7,6 @@ export interface ItemDoHistorico {
   id: string;
   /** aaaa-mm-dd */
   data: string;
-  /** Só no primeiro item de cada dia: a data aparece uma vez, como num caderno de contas. */
-  mostrarData: boolean;
   titulo: string;
   /** Quem pagou ("Bruno pagou"), ou "Pagamento" num acerto entre duas pessoas. */
   detalhe: string;
@@ -36,8 +34,7 @@ export function montarHistorico(
 ): ItemDoHistorico[] {
   const despesasPorId = new Map(despesas.map((d) => [d.id, d]));
 
-  return atividades.map((atividade, i) => {
-    const mostrarData = i === 0 || atividades[i - 1].data !== atividade.data;
+  return atividades.map((atividade) => {
     const de = nome(atividade.deId, atividade.deNome, euId, true);
 
     if (atividade.tipo === 'pagamento') {
@@ -46,7 +43,6 @@ export function montarHistorico(
         tipo: 'pagamento',
         id: atividade.id,
         data: atividade.data,
-        mostrarData,
         titulo: `${de} pagou para ${para}`,
         detalhe: 'Pagamento',
         paraVoce: null,
@@ -58,7 +54,6 @@ export function montarHistorico(
       tipo: 'despesa',
       id: atividade.id,
       data: atividade.data,
-      mostrarData,
       titulo: atividade.descricao ?? '',
       detalhe: `${de} pagou`,
       paraVoce: oQueSignificaParaVoce(atividade, despesasPorId.get(atividade.id), euId),
