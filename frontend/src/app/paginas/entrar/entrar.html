@@ -1,5 +1,5 @@
 <div class="pagina-conta">
-  <div class="formulario-conta">
+  <div class="formulario-conta cartao">
     <section class="bloco" aria-labelledby="titulo-entrar">
       <h1 id="titulo-entrar">Entrar</h1>
 
@@ -43,15 +43,16 @@
     </section>
 
     @if (!veioDeConvite) {
+      <p class="ou" aria-hidden="true">ou</p>
       <section class="visitante" aria-labelledby="titulo-visitante">
-        <h2 id="titulo-visitante">Quer ver funcionando antes?</h2>
-        <p>
-          Entre como visitante para abrir um grupo de exemplo: uma viagem para Floripa com quatro pessoas.
-          A conta é apagada em 24 horas.
-        </p>
+        <h2 id="titulo-visitante" class="visualmente-oculto">Entrar como visitante</h2>
         <button class="botao botao-secundario" type="button" [disabled]="enviando()" (click)="entrarComoVisitante()">
           Entrar como visitante
         </button>
+        <p>
+          Abre um grupo de exemplo, uma viagem para Floripa com quatro pessoas, sem precisar de cadastro.
+          A conta é apagada em 24 horas.
+        </p>
         @if (erroDe('visitante'); as mensagem) {
           <p class="aviso-erro" role="alert">{{ mensagem }}</p>
         }

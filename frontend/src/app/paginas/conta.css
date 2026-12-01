@@ -1,16 +1,16 @@
-/* Login e cadastro: o formulário e, ao lado (ou abaixo, no celular), o que o app faz. */
+/* Login e cadastro: o formulário num cartão e, ao lado (ou abaixo, no celular), o que o app faz. */
 
 .pagina-conta {
   display: grid;
-  gap: 3rem;
+  gap: 2rem;
   align-items: start;
 }
 
 @media (min-width: 56rem) {
   .pagina-conta {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
     grid-template-areas: 'apresentacao formulario';
-    gap: 4rem;
+    gap: 3rem;
   }
 
   .coluna-apresentacao {
@@ -24,18 +24,20 @@
 
 .formulario-conta {
   display: grid;
-  gap: 2.5rem;
+  gap: 1.5rem;
+  width: 100%;
   max-width: 26rem;
+  padding: 1.75rem;
 }
 
 .bloco {
   display: grid;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 form {
   display: grid;
-  gap: 1.1rem;
+  gap: 1rem;
 }
 
 .botao[type='submit'] {
@@ -47,21 +49,28 @@ form {
   color: var(--texto-suave);
 }
 
-.aviso {
-  padding: 0.75rem 1rem;
-  border-left: 3px solid var(--azul);
-  background: var(--realce);
+/* "ou": separa o login da entrada como visitante. */
+.ou {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--texto-suave);
+  font-size: var(--t-1);
+}
+
+.ou::before,
+.ou::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--divisoria);
 }
 
 .visitante {
   display: grid;
-  gap: 0.75rem;
-  justify-items: start;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--pauta);
+  gap: 0.6rem;
 }
 
 .visitante p {
-  max-width: 44ch;
   color: var(--texto-suave);
+  font-size: var(--t-1);
 }
