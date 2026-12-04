@@ -52,6 +52,49 @@ flowchart LR
 - **Limites contra abuso.** São no máximo 10 logins ou cadastros por minuto por IP e 10 contas de visitante por hora por IP. Acima disso a resposta é `429`, com o cabeçalho `Retry-After`.
 - **Erros padronizados.** Todos os erros seguem o formato ProblemDetails (RFC 9457), com a mensagem de cada campo inválido, por exemplo "As partes somam R$ 90,00, R$ 10,00 a menos que o total da despesa (R$ 100,00)."
 
+## Decisões técnicas
+
+### Dinheiro em centavos, num `long`
+
+Todo valor em dinheiro é guardado e calculado em centavos inteiros: R$ 12,50 vira `1250`.
+
+Com `float` ou `double`, que guardam números em binário, 0,10 não tem representação exata: `0.1 + 0.2` dá `0.30000000000000004`. Somando muitas despesas, o erro aparece na tela. O `decimal` do C# resolveria a precisão, mas com centavos inteiros todas as regras viram contas de inteiros, que não arredondam:
+
+- a soma das partes de uma despesa é comparada com o total usando `==`;
+- o banco guarda `bigint`, e o JSON leva números inteiros;
+- o site, em JavaScript, onde o `number` comum também é de ponto flutuante, faz as mesmas contas sem erro, porque inteiros são exatos até 2^53.
+
+Uma despesa pode ter no máximo R$ 10 milhões (1 bilhão de centavos), o que deixa qualquer soma muito longe do limite do `long`. A soma dos saldos usa `checked`, para que um estouro dê erro em vez de virar um número negativo. As porcentagens seguem a mesma ideia: são guardadas em pontos-base, também inteiros (1 = 0,01%; 10000 = 100%).
+
+### Para onde vai o centavo que sobra
+
+R$ 100,00 dividido igualmente por 3 não dá R$ 33,33 para cada um: a soma seria R$ 99,99, e um centavo sumiria. A regra é sempre fazer as partes somarem exatamente o total, e escolher quem fica com a sobra de um jeito previsível:
+
+- **Divisão igual:** cada pessoa recebe a divisão inteira (`total / n`), e os centavos que sobram (`total % n`) vão, um para cada, para os primeiros participantes em ordem de Id. R$ 100,00 por 3 dá 33,34 + 33,33 + 33,33. A ordem é a dos Ids, e não a da lista enviada, para o resultado ser o mesmo a cada cálculo.
+- **Por porcentagem:** cada parte é arredondada para baixo, e os centavos que sobram vão para quem perdeu mais no arredondamento (o método do maior resto), com empate decidido pelo Id. R$ 99,99 com 66,67% e 33,33% dá 6.666,33 e 3.332,67 centavos: arredondando para baixo sobra 1 centavo, que vai para quem perdeu 0,67, e o resultado é R$ 66,66 + R$ 33,33. A primeira versão dava a sobra aos primeiros Ids, como na divisão igual. Um teste com mil divisões sorteadas achou um caso em que alguém cuja parte era exata ganhava um centavo a mais.
+- **Por valor:** cada pessoa informa a sua parte, e elas precisam somar o total. Se não somarem, a API diz quanto falta ou passa, e o formulário mostra isso enquanto a pessoa digita.
+
+O site mostra a prévia da divisão com as mesmas regras da API. Os Ids são comparados como texto, que, no formato padrão e em minúsculas, dá a mesma ordem do `Guid.CompareTo` do .NET. A API confere tudo de novo ao salvar.
+
+A tabela das partes guarda sempre o valor final de cada pessoa, em centavos, qualquer que seja a forma de divisão. Assim o cálculo dos saldos não precisa saber como cada despesa foi dividida.
+
+### Como a simplificação funciona, e onde ela erra
+
+O saldo de cada pessoa é **o que ela pagou − a parte dela nas despesas + os pagamentos que fez − os pagamentos que recebeu**. Positivo, ela tem a receber; negativo, ela deve. A soma dos saldos de um grupo é sempre zero, e há um teste que confere isso em 500 grupos sorteados.
+
+Para sugerir quem paga quem, o app usa um algoritmo guloso: enquanto alguém tiver saldo diferente de zero, **o maior devedor paga ao maior credor** o menor dos dois valores. Cada pagamento zera pelo menos uma pessoa, então um grupo de *n* pessoas nunca precisa de mais de *n − 1* pagamentos. Se A deve R$ 30 a B e B deve R$ 30 a C, a sugestão é A pagar R$ 30 direto a C, em vez de dois pagamentos. Os empates são decididos pelo Id, para as sugestões não mudarem de uma consulta para outra.
+
+**O limite:** o guloso nem sempre acha o menor número de pagamentos. Com saldos de A −400, B −300, C −300, D +600 e E +400, ele começa com A pagando 400 a D e termina com 4 pagamentos:
+
+| Guloso (4 pagamentos) | Mínimo (3 pagamentos) |
+| --- | --- |
+| A paga 400 a D | A paga 400 a E |
+| B paga 300 a E | B paga 300 a D |
+| C paga 200 a D | C paga 300 a D |
+| C paga 100 a E | |
+
+O mínimo aparece quando o grupo se divide em partes cujos saldos somam zero (A com E; B e C com D). Achar a melhor divisão é um problema NP-difícil: o tempo cresce exponencialmente com o número de pessoas. Para um grupo de amigos, o guloso é rápido, fácil de explicar, sempre zera todo mundo e raramente faz mais pagamentos que o necessário. Um teste guarda esse exemplo, e outro confere, em mil grupos sorteados, que as sugestões sempre zeram todos os saldos, com no máximo *n − 1* pagamentos, e que só quem deve paga e só quem tem a receber recebe.
+
 ## Tecnologias
 
 | Parte | Tecnologia |
